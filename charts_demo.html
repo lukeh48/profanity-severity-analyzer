@@ -7,7 +7,12 @@
   <style>
     body { background: #212529; color: #E9ECEF; font-family: system-ui, sans-serif; margin: 0; padding: 1.5rem; }
     label { margin-right: .5rem; }
-    select { font-size: 1rem; padding: .25rem; }
+    .slider-group { max-width: 420px; }
+    .slider-group label { display: block; margin-bottom: .5rem; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: #FFD43B; }
+    input[type="range"]:focus-visible { outline: 3px solid #FFD43B; outline-offset: 4px; }
+    .ticks { display: flex; justify-content: space-between; font-size: .8rem; color: #CED4DA; }
+    #sensitivityValue { display: block; margin-top: .5rem; font-weight: 600; }
     .chart-box { position: relative; height: 280px; margin: 1.5rem 0 .5rem; }
     .summary { color: #CED4DA; margin: 0 0 1.5rem; }
   </style>
@@ -15,12 +20,16 @@
 <body>
   <h1>Charts demo (dummy data)</h1>
 
-  <label for="sensitivity">Sensitivity</label>
-  <select id="sensitivity">
-    <option value="mild">Mild and up</option>
-    <option value="strong">Strong and up</option>
-    <option value="severe">Severe only</option>
-  </select>
+  <div class="slider-group">
+    <label for="sensitivity">Sensitivity</label>
+    <input type="range" id="sensitivity" min="0" max="2" step="1" value="0"
+           aria-describedby="sensitivityValue">
+    <!-- Ticks are decoration: the visible value below is what screen readers get -->
+    <div class="ticks" aria-hidden="true">
+      <span>Mild and up</span><span>Strong and up</span><span>Severe only</span>
+    </div>
+    <output id="sensitivityValue" for="sensitivity">Mild and up</output>
+  </div>
 
   <div class="chart-box"><canvas id="minuteChart"></canvas></div>
   <p class="summary" id="minuteSummary"></p>
@@ -37,16 +46,27 @@
 
     const data = await (await fetch("./data/sample_analysis.json")).json();
 
+    // A slider gives a NUMBER (0, 1, 2), so we map each position to a level + label.
+    const LEVELS = [
+      { value: "mild",   label: "Mild and up" },
+      { value: "strong", label: "Strong and up" },
+      { value: "severe", label: "Severe only" },
+    ];
+    const slider = document.getElementById("sensitivity");
+    const valueOut = document.getElementById("sensitivityValue");
+
     function draw() {
-      const level = document.getElementById("sensitivity").value;
-      const stats = computeStats(data.segments, data.duration, level); // filter + numbers
+      const level = LEVELS[Number(slider.value)];
+      valueOut.textContent = level.label;                   // visible text
+      slider.setAttribute("aria-valuetext", level.label);   // what screen readers announce
+      const stats = computeStats(data.segments, data.duration, level.value); // filter + numbers
       createMinuteChart(document.getElementById("minuteChart"), stats.minuteBuckets);
       createSeverityChart(document.getElementById("severityChart"), stats.countsBySeverity);
       document.getElementById("minuteSummary").textContent = summarizeMinuteBuckets(stats.minuteBuckets);
       document.getElementById("severitySummary").textContent = summarizeSeverity(stats.countsBySeverity);
     }
 
-    document.getElementById("sensitivity").addEventListener("change", draw);
+    slider.addEventListener("input", draw); // "input" fires as the slider moves
     draw();
   </script>
 </body>
