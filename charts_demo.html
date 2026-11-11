@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charts demo</title>
+  <style>
+    body { background: #212529; color: #E9ECEF; font-family: system-ui, sans-serif; margin: 0; padding: 1.5rem; }
+    label { margin-right: .5rem; }
+    select { font-size: 1rem; padding: .25rem; }
+    .chart-box { position: relative; height: 280px; margin: 1.5rem 0 .5rem; }
+    .summary { color: #CED4DA; margin: 0 0 1.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Charts demo (dummy data)</h1>
+
+  <label for="sensitivity">Sensitivity</label>
+  <select id="sensitivity">
+    <option value="mild">Mild and up</option>
+    <option value="strong">Strong and up</option>
+    <option value="severe">Severe only</option>
+  </select>
+
+  <div class="chart-box"><canvas id="minuteChart"></canvas></div>
+  <p class="summary" id="minuteSummary"></p>
+
+  <div class="chart-box"><canvas id="severityChart"></canvas></div>
+  <p class="summary" id="severitySummary"></p>
+
+  <!-- Chart.js, pinned to an exact version -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script type="module">
+    import { computeStats } from "./js/stats.js";
+    import { createMinuteChart, createSeverityChart,
+             summarizeMinuteBuckets, summarizeSeverity } from "./js/charts.js";
+
+    const data = await (await fetch("./data/sample_analysis.json")).json();
+
+    function draw() {
+      const level = document.getElementById("sensitivity").value;
+      const stats = computeStats(data.segments, data.duration, level); // filter + numbers
+      createMinuteChart(document.getElementById("minuteChart"), stats.minuteBuckets);
+      createSeverityChart(document.getElementById("severityChart"), stats.countsBySeverity);
+      document.getElementById("minuteSummary").textContent = summarizeMinuteBuckets(stats.minuteBuckets);
+      document.getElementById("severitySummary").textContent = summarizeSeverity(stats.countsBySeverity);
+    }
+
+    document.getElementById("sensitivity").addEventListener("change", draw);
+    draw();
+  </script>
+</body>
+</html>
