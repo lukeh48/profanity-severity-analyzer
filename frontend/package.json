@@ -1,1 +1,8 @@
-{ "name": "profanity-viz", "version": "0.1.0", "type": "module" }
+{
+  "name": "profanity-viz",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "node test/check.mjs && node test/charts_check.mjs && node test/url_check.mjs && node test/validate_check.mjs"
+  }
+}
