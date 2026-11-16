@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vulgarity Detector</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Vulgarity Detector</h1>
+      <p class="tagline">Paste a YouTube link to see how much profanity it has, how severe it is, and exactly when it happens.</p>
+    </header>
+
+    <main>
+      <!-- A real <form> means pressing Enter in the box works, with no extra code.
+           "novalidate" turns off the browser's built-in popups; we show our own messages. -->
+      <form id="analyze-form" class="analyze-form" novalidate>
+        <label for="video-url">YouTube link</label>
+        <div class="input-row">
+          <input id="video-url" name="video-url" type="text" inputmode="url"
+                 autocomplete="off" spellcheck="false"
+                 placeholder="https://www.youtube.com/watch?v=..."
+                 aria-describedby="url-hint url-error">
+          <button type="submit" id="analyze-btn">Analyze video</button>
+        </div>
+        <p id="url-hint" class="hint">Watch, youtu.be, Shorts, and embed links all work.</p>
+        <p id="url-error" class="error" role="alert" hidden></p>
+      </form>
+
+      <!-- Screen readers announce changes to this line (for example "Analyzing..."). -->
+      <p id="status" class="status" role="status"></p>
+
+      <!-- PLAYER SLOT: reserved now, filled in a later step.
+           The YouTube API will REPLACE the empty <div id="player"> with an iframe.
+           The message below is a separate element, so it survives until we hide it. -->
+      <section aria-labelledby="player-heading">
+        <h2 id="player-heading" class="visually-hidden">Video player</h2>
+        <div class="player-frame is-empty" id="player-frame">
+          <div id="player"></div>
+          <div class="player-empty" id="player-empty">
+            <p class="player-empty-title">Your video will appear here</p>
+            <p class="player-empty-detail" id="player-empty-detail">Paste a YouTube link above, then choose Analyze video.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEXT: timeline bar goes right under the player, then the flagged-moments list,
+           suitability card, and controls. -->
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

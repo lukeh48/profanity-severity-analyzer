@@ -1,0 +1,120 @@
+/* styles.css — colors live in variables at the top, so you can re-theme in one place.
+   The UI is kept neutral blue-gray on purpose: the severity colors (yellow, orange,
+   pink-red) are the only warm colors, so flagged moments stand out. */
+
+:root {
+  color-scheme: dark;
+  --bg: #1A212B;
+  --surface: #232B36;
+  --well: #121820;         /* the empty player slot */
+  --border: #3C4757;       /* decorative lines */
+  --field-border: #8190A3; /* input outline: must be clearly visible (3:1 or more) */
+  --text: #EEF1F4;
+  --muted: #B6BFCA;
+  --accent: #74C0FC;       /* buttons + keyboard focus */
+  --accent-hover: #A5D8FF;
+  --accent-ink: #0E1620;   /* text on the accent color */
+  --danger: #FFA8A8;
+  --radius: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+.page { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+h1 {
+  margin: 0 0 .5rem;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.tagline { margin: 0 0 2rem; max-width: 60ch; color: var(--muted); }
+
+/* ----- URL form ----- */
+.analyze-form label { display: block; margin-bottom: .5rem; font-weight: 600; }
+.input-row { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+input[type="text"] {
+  flex: 1 1 18rem;         /* grow to fill the row, wrap below 18rem */
+  min-height: 48px;
+  padding: 0 1rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+}
+input[aria-invalid="true"] { border-color: var(--danger); }
+input::placeholder { color: #9AA5B3; opacity: 1; } /* browsers fade placeholders by default; keep it readable */
+
+button {
+  min-height: 48px;        /* big enough to tap easily */
+  padding: 0 1.5rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+button:hover { background: var(--accent-hover); }
+button[aria-disabled="true"] { opacity: .7; cursor: progress; }
+
+/* Visible keyboard focus on everything interactive */
+input:focus-visible, button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.hint { margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
+.error { margin: .5rem 0 0; color: var(--danger); font-weight: 600; }
+.error[hidden] { display: none; }
+
+/* min-height reserves the line so the page doesn't jump when text appears */
+.status { min-height: 1.5em; margin: 1rem 0 1.5rem; color: var(--muted); }
+.status[data-state="error"] { color: var(--danger); font-weight: 600; }
+
+/* ----- Player slot ----- */
+.player-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;    /* the shape of a YouTube video */
+  background: var(--well);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.player-frame.is-empty { border: 2px dashed var(--border); } /* dashed = "empty slot" */
+
+/* When the YouTube API swaps in its iframe, make it fill the frame */
+#player, #player iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.player-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: .25rem;
+  padding: 1rem;
+  text-align: center;
+}
+.player-empty[hidden] { display: none; }
+.player-empty-title { margin: 0; font-weight: 600; }
+.player-empty-detail { margin: 0; color: var(--muted); }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (max-width: 520px) {
+  button { width: 100%; }
+}
