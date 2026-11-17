@@ -31,5 +31,10 @@ expectError((d) => { d.segments[1].end_time = 1; },        /segments\[1\]\.end_t
 expectError((d) => { d.segments[3].text = 5; },            /segments\[3\]\.text/);
 expectError((d) => { d.segments[4].confidence = 1.5; },    /segments\[4\]\.confidence/);
 assert.throws(() => validateAnalysis(null), /object/);
+expectError((d) => { d.segments[5].context = 7; },      /segments\[5\]\.context/);
+// context is optional
+const noCtx = clone(); delete noCtx.segments[0].context;
+assert.doesNotThrow(() => validateAnalysis(noCtx));
+
 
 console.log("Validation checks passed ✅");

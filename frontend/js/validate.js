@@ -33,6 +33,10 @@ export function validateAnalysis(data) {
     if (!SEVERITY_ORDER.includes(seg.severity)) {
       throw new Error(`${where}.severity must be one of: ${SEVERITY_ORDER.join(", ")}.`);
     }
+    // context is optional (a short note like "directed at a person")
+    if (seg.context !== undefined && typeof seg.context !== "string") {
+      throw new Error(`${where}.context must be text (or left out).`);
+    }
     // confidence is optional, but if it's there it must be a probability
     if (seg.confidence !== undefined && !(seg.confidence >= 0 && seg.confidence <= 1)) {
       throw new Error(`${where}.confidence must be between 0 and 1 (or left out).`);

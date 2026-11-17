@@ -78,3 +78,13 @@ export function toTimelineMarkers(segments, duration, maxGap = MERGE_GAP_SECONDS
     };
   });
 }
+
+// Evenly spaced labels for the time axis under the bar, e.g. for a 12:40 video
+// with count = 5:  00:00, 03:10, 06:20, 09:30, 12:40.
+export function timelineTicks(duration, count = 5) {
+  if (!(duration > 0) || count < 2) return [];
+  return Array.from({ length: count }, (_, i) => {
+    const seconds = (duration * i) / (count - 1);
+    return { positionPct: (i / (count - 1)) * 100, seconds, label: formatTime(seconds) };
+  });
+}
