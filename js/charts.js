@@ -9,8 +9,10 @@
 
 import { SEVERITY_ORDER, SEVERITY_COLOR, SEVERITY_LABEL } from "./constants.js";
 
-// Colors for chart text/gridlines. These assume a dark card background.
-export const CHART_THEME = { text: "#E9ECEF", grid: "#495057", surface: "#212529" };
+// Colors for chart text/gridlines. These assume the dark card background.
+// "outline" is drawn around each bar: it matches the card, so it shows up as a thin
+// dark gap that separates neighbouring bars.
+export const CHART_THEME = { text: "#E6EAEF", grid: "#3A4452", surface: "#232B36", outline: "#232B36" };
 
 // ---------- 1. Per-minute bar chart ----------
 // buckets comes straight from stats.js -> minuteBuckets().
@@ -26,6 +28,8 @@ export function buildMinuteChartConfig(buckets, { stacked = true } = {}) {
         label: SEVERITY_LABEL[sev],
         data: buckets.map((b) => b[sev]),
         backgroundColor: SEVERITY_COLOR[sev],
+        borderColor: CHART_THEME.outline,
+        borderWidth: (ctx) => (ctx.raw === 0 ? 0 : 1), // no outline on empty (zero-height) bars
       })),
     },
     options: {
@@ -79,6 +83,8 @@ export function buildClassDistributionConfig(counts, order = ["none", ...SEVERIT
         label: "Samples",
         data: order.map((k) => counts[k] ?? 0),
         backgroundColor: order.map((k) => SEVERITY_COLOR[k]),
+        borderColor: CHART_THEME.outline,
+        borderWidth: 1,
       }],
     },
     options: {

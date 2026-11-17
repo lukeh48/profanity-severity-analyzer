@@ -1,120 +1,211 @@
 /* styles.css — colors live in variables at the top, so you can re-theme in one place.
-   The UI is kept neutral blue-gray on purpose: the severity colors (yellow, orange,
-   pink-red) are the only warm colors, so flagged moments stand out. */
+   The page is neutral blue-gray on purpose: the severity colors (set in constants.js)
+   are the only bright colors, so flagged moments stand out. */
 
 :root {
-  color-scheme: dark;
-  --bg: #1A212B;
-  --surface: #232B36;
-  --well: #121820;         /* the empty player slot */
-  --border: #3C4757;       /* decorative lines */
-  --field-border: #8190A3; /* input outline: must be clearly visible (3:1 or more) */
-  --text: #EEF1F4;
-  --muted: #B6BFCA;
-  --accent: #74C0FC;       /* buttons + keyboard focus */
+  color-scheme: dark;     /* makes built-in controls (dropdown, slider) dark too */
+  --page: #1A212B;        /* page background */
+  --card: #232B36;        /* cards sit slightly lighter than the page */
+  --line: #3A4452;        /* card borders and dividers (decorative) */
+  --ink: #EEF1F4;         /* main text */
+  --muted: #B6BFCA;       /* secondary text */
+  --field: #8794A6;       /* input / button outlines: must be clearly visible */
+  --hover: #2E3947;       /* hovered secondary buttons */
+  --accent: #74C0FC;      /* primary button, slider, keyboard focus */
   --accent-hover: #A5D8FF;
-  --accent-ink: #0E1620;   /* text on the accent color */
+  --accent-ink: #0E1620;  /* text ON the accent color */
+  --track: #3C4757;       /* the timeline bar */
+  --progress: #8A9BB3;    /* the "watched so far" part of the bar */
+  --edge: #0F141B;        /* thin dark ring around timeline markers */
   --danger: #FFA8A8;
-  --radius: 8px;
+  --player: #0F141B;      /* the video area */
+  --radius: 12px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* so the "hidden" attribute always wins */
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--page);
+  color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
 }
 
-.page { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+.page { max-width: 1180px; margin: 0 auto; padding: 1.25rem 1.25rem 4rem; }
 
-h1 {
-  margin: 0 0 .5rem;
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-.tagline { margin: 0 0 2rem; max-width: 60ch; color: var(--muted); }
+h1 { margin: 0; font-size: 1.35rem; line-height: 1.2; white-space: nowrap; }
+h2 { margin: 0 0 .75rem; font-size: 1rem; line-height: 1.3; }
 
-/* ----- URL form ----- */
-.analyze-form label { display: block; margin-bottom: .5rem; font-weight: 600; }
-.input-row { display: flex; flex-wrap: wrap; gap: .75rem; }
+/* ----- header + URL form ----- */
+.app-header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-bottom: 1rem; }
+.analyze-form { display: flex; flex: 1 1 22rem; gap: .75rem; min-width: 0; }
 
-input[type="text"] {
-  flex: 1 1 18rem;         /* grow to fill the row, wrap below 18rem */
-  min-height: 48px;
-  padding: 0 1rem;
+input[type="text"], select {
+  min-height: 44px;
+  padding: 0 .85rem;
   font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--field-border);
-  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--field);
+  border-radius: 8px;
 }
+/* width: 0 + flex-grow: a text box has a built-in width (~20 characters) that stops it
+   shrinking on phones; this lets it start at 0 and grow to fill the row instead. */
+input[type="text"] { flex: 1 1 0; width: 0; min-width: 0; }
+input[type="text"]::placeholder { color: #8D99A8; opacity: 1; }
 input[aria-invalid="true"] { border-color: var(--danger); }
-input::placeholder { color: #9AA5B3; opacity: 1; } /* browsers fade placeholders by default; keep it readable */
+select { width: 100%; }
 
-button {
-  min-height: 48px;        /* big enough to tap easily */
-  padding: 0 1.5rem;
-  font: inherit;
-  font-weight: 600;
-  color: var(--accent-ink);
-  background: var(--accent);
-  border: 0;
-  border-radius: var(--radius);
-  cursor: pointer;
+.btn-primary {
+  min-height: 44px; padding: 0 1.4rem;
+  font: inherit; font-weight: 600;
+  color: var(--accent-ink); background: var(--accent);
+  border: 0; border-radius: 8px; cursor: pointer;
 }
-button:hover { background: var(--accent-hover); }
-button[aria-disabled="true"] { opacity: .7; cursor: progress; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary[aria-disabled="true"] { opacity: .75; cursor: progress; }
+
+.btn-secondary {
+  min-height: 36px; padding: 0 1rem;
+  font: inherit; color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--field); border-radius: 8px; cursor: pointer;
+}
+.btn-secondary:hover { background: var(--hover); }
 
 /* Visible keyboard focus on everything interactive */
-input:focus-visible, button:focus-visible {
+input:focus-visible, select:focus-visible, button:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
-.hint { margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
-.error { margin: .5rem 0 0; color: var(--danger); font-weight: 600; }
-.error[hidden] { display: none; }
-
+.error { margin: 0 0 .75rem; color: var(--danger); font-weight: 600; }
 /* min-height reserves the line so the page doesn't jump when text appears */
-.status { min-height: 1.5em; margin: 1rem 0 1.5rem; color: var(--muted); }
+.status { min-height: 1.5em; margin: 0 0 1rem; color: var(--muted); }
 .status[data-state="error"] { color: var(--danger); font-weight: 600; }
 
-/* ----- Player slot ----- */
+/* ----- two-column layout ----- */
+.layout { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); gap: 1rem; align-items: start; }
+.layout.is-empty { grid-template-columns: minmax(0, 1fr); }
+.col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; min-width: 0; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.25rem; }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
+.card-head h2 { margin-bottom: .25rem; }
+.card-label { font-size: .9rem; font-weight: 500; color: var(--muted); }
+.card-note { margin: .5rem 0 0; font-size: .85rem; color: var(--muted); }
+
+/* ----- player slot ----- */
 .player-frame {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;    /* the shape of a YouTube video */
-  background: var(--well);
+  background: var(--player);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
 }
-.player-frame.is-empty { border: 2px dashed var(--border); } /* dashed = "empty slot" */
-
 /* When the YouTube API swaps in its iframe, make it fill the frame */
 #player, #player iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .player-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  gap: .25rem;
-  padding: 1rem;
-  text-align: center;
+  position: absolute; inset: 0;
+  display: grid; place-content: center; gap: .25rem;
+  padding: 1rem; text-align: center;
 }
-.player-empty[hidden] { display: none; }
-.player-empty-title { margin: 0; font-weight: 600; }
+.player-empty-title { margin: 0; font-weight: 600; color: var(--ink); }
 .player-empty-detail { margin: 0; color: var(--muted); }
+
+.player-badge {
+  position: absolute; top: .75rem; right: .75rem; z-index: 2;
+  margin: 0; padding: .25rem .7rem;
+  font-size: .85rem; font-weight: 600;
+  color: var(--accent-ink); background: var(--accent); border-radius: 6px;
+}
+
+/* ----- timeline ----- */
+.timeline-track {
+  position: relative; height: 14px; margin: 1.1rem 0 .4rem;
+  background: var(--track); border-radius: 7px;
+}
+.timeline-progress {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 0;
+  background: var(--progress); border-radius: 7px 0 0 7px;
+  border-right: 2px solid var(--ink);   /* the playhead */
+}
+.marker {
+  position: absolute; top: 50%; height: 28px; min-width: 6px; padding: 0;
+  transform: translateY(-50%);
+  border: 0; border-radius: 3px; cursor: pointer;
+  box-shadow: 0 0 0 1.5px var(--edge);  /* thin dark ring keeps neighbouring markers apart */
+}
+/* Invisible bigger hit area, so thin markers are still easy to click */
+.marker::before {
+  content: ""; position: absolute; top: -6px; bottom: -6px;
+  left: calc(50% - 12px); right: calc(50% - 12px);
+}
+.marker:hover { box-shadow: 0 0 0 3px var(--ink); }
+.marker:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+
+.timeline-ticks { position: relative; height: 1.4rem; font-size: .8rem; color: var(--muted); }
+.tick { position: absolute; top: 0; transform: translateX(-50%); }
+.tick-first { transform: none; }
+.tick-last { transform: translateX(-100%); }
+
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: .85rem; color: var(--muted); }
+.legend-item { display: flex; align-items: center; gap: .4rem; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+/* ----- flagged moments ----- */
+.moments { margin: 0; padding: 0; list-style: none; }
+.moment {
+  display: grid; grid-template-columns: 3.25rem auto minmax(0, 1fr) auto;
+  align-items: center; gap: .75rem;
+  padding: .6rem 0; border-top: 1px solid var(--line);
+}
+.moment:first-child { border-top: 0; }
+.moment-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.moment-text { margin: 0; overflow-wrap: anywhere; }
+.moment-context { color: var(--muted); }
+.moments-empty { padding: .5rem 0; color: var(--muted); }
+
+.badge { display: inline-block; padding: .1rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+
+/* ----- suitability ----- */
+.verdict { margin: .1rem 0 .25rem; font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.verdict + p { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: .85rem 0 0; padding: 0; list-style: none; }
+
+/* ----- controls ----- */
+.control { margin: 0 0 1.1rem; padding: 0; border: 0; }
+.control:last-child { margin-bottom: 0; }
+.control label, .control legend { display: block; margin-bottom: .4rem; padding: 0; font-weight: 600; font-size: .95rem; }
+.control .radio { display: flex; align-items: center; gap: .5rem; margin: 0; padding: .3rem 0; font-weight: 400; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+input[type="radio"] { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.slider-ticks { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .5rem; font-size: .8rem; color: var(--muted); }
+.slider-tick.is-active { color: var(--ink); font-weight: 700; }
+
+/* ----- chart ----- */
+.chart-box { position: relative; height: 200px; }
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
+/* ----- narrow screens: one column ----- */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 520px) {
-  button { width: 100%; }
+  .page { padding: 1rem .75rem 3rem; }
+  /* row 1: time, badge, (space), Jump   row 2: the quote */
+  .moment { grid-template-columns: auto auto 1fr auto; gap: .5rem .75rem; }
+  .moment .badge { justify-self: start; }
+  .moment .jump { grid-column: 4; grid-row: 1; }
+  .moment-text { grid-column: 1 / -1; grid-row: 2; }
+  .verdict { font-size: 1.4rem; }
 }
