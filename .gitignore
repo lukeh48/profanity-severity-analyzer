@@ -1,0 +1,45 @@
+# dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# build outputs
+dist/
+dist-ssr/
+
+# jupyter / notebooks
+.ipynb_checkpoints/
+
+# environment variables and secrets
+.env
+.env.*
+*.local
+!.env.example
+
+# raw datasets and temp media (too large for git)
+*.zip
+data/raw/
+*.mp4
+*.mp3
+*.wav
+
+# logs
+*.log
+pnpm-debug.log*
+lerna-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# test coverage
+coverage/
