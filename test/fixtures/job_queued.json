@@ -1,0 +1,17 @@
+{
+  "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "status": "queued",
+  "stage": null,
+  "censoring": false,
+  "filename": "Screen-Recording-2026-12-05-153016.mp4",
+  "size": 10567979,
+  "received": 10567979,
+  "queue_position": 2,
+  "worker_seen": 403637,
+  "result": {},
+  "files": [],
+  "original": {
+    "url": "http://100.104.49.87/wp-content/uploads/video-rater/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/input.mp4",
+    "type": "video/mp4"
+  }
+}
