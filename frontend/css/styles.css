@@ -81,6 +81,9 @@ input:focus-visible, select:focus-visible, button:focus-visible {
   outline-offset: 3px;
 }
 
+.hint { margin: 0 0 .75rem; font-size: .9rem; color: var(--muted); }
+.hint a { color: var(--accent); text-decoration: underline; }
+.job-progress { display: block; width: 100%; height: 8px; margin: 0 0 1rem; accent-color: var(--accent); }
 .error { margin: 0 0 .75rem; color: var(--danger); font-weight: 600; }
 /* min-height reserves the line so the page doesn't jump when text appears */
 .status { min-height: 1.5em; margin: 0 0 1rem; color: var(--muted); }
@@ -107,8 +110,8 @@ input:focus-visible, select:focus-visible, button:focus-visible {
   border-radius: var(--radius);
   overflow: hidden;
 }
-/* When the YouTube API swaps in its iframe, make it fill the frame */
-#player, #player iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The video fills the frame; the overlay message (below) sits on top of it */
+.player-frame video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }
 
 .player-empty {
   position: absolute; inset: 0;

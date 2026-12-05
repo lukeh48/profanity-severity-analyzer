@@ -13,21 +13,25 @@
       <h1>Vulgarity Analyzer</h1>
       <!-- A real <form>: pressing Enter works with no extra code.
            "novalidate" turns off the browser's own popups; we show our own messages. -->
-      <form id="analyze-form" class="analyze-form" novalidate>
-        <label for="video-url" class="visually-hidden">YouTube link</label>
-        <input id="video-url" name="video-url" type="text" inputmode="url"
-               autocomplete="off" spellcheck="false"
-               placeholder="https://www.youtube.com/watch?v=..."
-               aria-describedby="url-hint url-error">
-        <button type="submit" id="analyze-btn" class="btn-primary">Analyze</button>
+      <form id="open-form" class="analyze-form" novalidate>
+        <label for="job-input" class="visually-hidden">Job link or key</label>
+        <input id="job-input" name="job" type="text" autocomplete="off" spellcheck="false"
+               placeholder="Paste a job link or key"
+               aria-describedby="input-hint input-error">
+        <button type="submit" id="open-btn" class="btn-primary">Open</button>
       </form>
     </header>
-    <p id="url-hint" class="visually-hidden">Watch, youtu.be, Shorts, and embed links all work.</p>
-    <p id="url-error" class="error" role="alert" hidden></p>
-    <!-- Screen readers announce changes to this line (for example "Analyzing...") -->
-    <p id="status" class="status" role="status"></p>
+    <p id="input-hint" class="hint">
+      No job yet? <a id="upload-link" href="/video-rater/">Upload a video</a> on the Video Rater page,
+      then paste its page link here, or <a href="?job=demo">try the demo</a>.
+    </p>
+    <p id="input-error" class="error" role="alert" hidden></p>
 
-    <!-- "is-empty" = nothing analyzed yet, so the player takes the full width.
+    <!-- Screen readers announce changes to this line (for example "Extracting audio...") -->
+    <p id="status" class="status" role="status"></p>
+    <progress id="job-progress" class="job-progress" max="1" value="0" hidden aria-label="Analysis progress"></progress>
+
+    <!-- "is-empty" = nothing opened yet, so the player takes the full width.
          app.js removes it once results arrive and the side column appears. -->
     <main class="layout is-empty" id="layout">
 
@@ -35,13 +39,14 @@
       <div class="col">
         <section aria-labelledby="player-heading">
           <h2 id="player-heading" class="visually-hidden">Video player</h2>
-          <!-- The YouTube API will REPLACE the empty <div id="player"> with an iframe.
-               The message and badge are separate elements so they survive until we hide them. -->
           <div class="player-frame">
-            <div id="player"></div>
+            <!-- The real player. "controls" gives play, pause, volume, and fullscreen for free.
+                 "playsinline" stops phones from forcing fullscreen. -->
+            <video id="video" controls playsinline preload="metadata"></video>
+            <!-- Sits on top of the video while there's no video yet, or it can't play -->
             <div class="player-empty" id="player-empty">
               <p class="player-empty-title" id="player-empty-title">Your video will appear here</p>
-              <p class="player-empty-detail" id="player-empty-detail">Paste a YouTube link above, then choose Analyze.</p>
+              <p class="player-empty-detail" id="player-empty-detail">Open a job above, or try the demo.</p>
             </div>
             <p class="player-badge" id="player-badge" hidden></p>
           </div>
@@ -101,7 +106,7 @@
             <label class="radio"><input type="radio" name="playback-mode" value="none" checked> Do nothing</label>
             <label class="radio"><input type="radio" name="playback-mode" value="mute"> Mute audio</label>
             <label class="radio"><input type="radio" name="playback-mode" value="skip"> Skip ahead</label>
-            <p class="card-note">These take effect once the video player is connected.</p>
+            <p class="card-note">Uses the Sensitivity setting above. Works while the video plays in this page.</p>
           </fieldset>
         </section>
 
