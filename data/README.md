@@ -6,7 +6,8 @@
 
 ## Files
 - `train.csv` — **4,880 rows** (1,220 per class, 0.86 MB). Balanced, cleaned, auto-labeled training set.
-- `test_candidates.csv` — **120 rows** (30 per class, 0.02 MB). Leak-free held-out split (`0` overlapping `source_id` or `text` with `train.csv`) reserved for manual human verification (`label_verified = True`) and future Whisper transcript segments.
+- `test_candidates.csv` — **120 rows** (30 per class, 0.02 MB). Leak-free held-out split (`0` overlapping `source_id` or `text` with `train.csv`) retained with its original automated labels for agreement auditing.
+- `test_verified.csv` — **120 rows** (0.02 MB, `100%` `label_verified = True`). Human-audited version of `test_candidates.csv` used as ground truth for unbiased final model evaluation.
 - `eda_charts/` — Class balance, word-length distribution, top flagged terms, and context breakdown charts.
 
 ## Schema
@@ -45,3 +46,18 @@
     }
   ]
 }
+```
+
+## Human-Verified Held-Out Test Set (`data/test_verified.csv`)
+
+All 120 held-out rows (`sample_id` 4881–5000, zero overlap with `data/train.csv`) were manually verified (`label_verified = True`) against the project's 4-class severity and context labaeling rules.
+
+* **Final Label Distribution:** `0` (No Profanity): **34** | `1` (Mild): **26** | `2` (Strong): **43** | `3` (Severe): **17**
+* **Final Context Distribution:** `directed_at_person`: **43** | `none`: **34** | `exclamation_or_general`: **29** | `slur_or_hate`: **14**
+
+### Auto-Labeler vs. Human Audit Agreement
+
+To validate the weak-supervision pipeline used to label `data/train.csv`, `data/test_candidates.csv` (automated labels) was compared against `data/test_verified.csv` (human ground truth). Reproduce these metrics with:
+
+```bash
+python preprocessing/compare_labels.py
