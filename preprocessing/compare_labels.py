@@ -1,5 +1,6 @@
 """Compare auto-generated test labels against human-verified ground truth"""
 
+import matplotlib.pyplot as plt
 from pathlib import Path
 import pandas as pd
 from sklearn.metrics import cohen_kappa_score, f1_score
@@ -99,6 +100,41 @@ def main() -> None:
     ]
     print(changed[cols].to_string(index=False))
 
+# save 4x4 pre-modeling audit heatmap (auto-Labeler vs. human Ground Truth)
+    cm = pd.crosstab(y_auto, y_human).reindex(index=range(4), columns=range(4), fill_value=0)
+    class_labels = ["0: Clean", "1: Mild", "2: Strong", "3: Severe"]
+
+    fig, ax = plt.subplots(figsize=(6.5, 5.2))
+    im = ax.imshow(cm.values, cmap="Blues")
+
+    ax.set_xticks(range(4))
+    ax.set_yticks(range(4))
+    ax.set_xticklabels(class_labels)
+    ax.set_yticklabels(class_labels)
+    ax.set_xlabel("Human-Verified Ground Truth (test_verified.csv)")
+    ax.set_ylabel("Rule-Based Auto-Labeler (test_candidates.csv)")
+    ax.set_title(
+        f"Pre-Modeling Auto-Labeler Audit (n = {total})\n"
+        f"Exact Agreement: {lbl_match.mean() * 100:.1f}% | Cohen's κ = {cohen_kappa_score(y_human, y_auto):.3f}"
+    )
+
+    thresh = cm.values.max() / 2
+    for i in range(4):
+        for j in range(4):
+            val = cm.values[i, j]
+            ax.text(
+                j, i, str(val), ha="center", va="center",
+                fontsize=12, fontweight="bold",
+                color="white" if val > thresh else "black"
+            )
+
+    plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="Number of Segments")
+    plt.tight_layout()
+    chart_path = repo_root / "data" / "eda_charts" / "human_audit_heatmap.png"
+    chart_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(chart_path, dpi=150)
+    plt.close()
+    print(f"\nSaved audit chart: {chart_path}")
 
 if __name__ == "__main__":
     main()
