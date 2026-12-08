@@ -1,6 +1,6 @@
 # Profanity Severity Analyzer
 
-Classifies text and transcript segments into four profanity severity levels (`0`–`3`) using a weakly supervised dataset, addMoreStuff
+Classifies text and transcript segments into four profanity severity levels (`0`–`3`) using a supervised ML model and an interactive web player.
 
 ## Project Structure
 - `data/` — Curated training/test CSVs and EDA charts
