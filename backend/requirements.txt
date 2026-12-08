@@ -1,0 +1,7 @@
+faster-whisper>=1.0.3
+imageio-ffmpeg        # bundles an FFmpeg binary; used to decode audio (see transcribe.py)
+numpy
+scikit-learn==1.6.1   # the model was pickled with 1.6.1; other versions warn and may misbehave
+joblib
+requests
+ 
