@@ -18,7 +18,7 @@ Classifies text and transcript segments into four profanity severity levels (`0`
 - `data/train.csv` — **4,880 rows** (1,220 per class, 0.86 MB). Balanced, cleaned, auto-labeled training set.
 - `data/test_candidates.csv` — **120 rows** (30 per class, 0.02 MB). Held-out split (`0` overlapping `source_id` or `text` with `data/train.csv`) retaining original automated labels.
 - `data/test_verified.csv` — **120 rows** (0.02 MB, `100%` `label_verified = True`). Human-verified version of `data/test_candidates.csv` used for unbiased final model evaluation.
-- `data/eda_charts/` — Class balance, word-length distribution, top flagged terms, and context breakdown charts.
+- `data/eda_charts/` — Before/after class balancing, word-length distribution, top flagged terms, context breakdown, and pre-modeling human-audit heatmap charts.
 
 ### Labeling & Context Rules
 - **`0` (No Profanity):** No profane words or slurs. Includes ~20% non-profane insults (e.g., *"idiot"*, *"moron"*) as hard negatives so the classifier separates rudeness from profanity.
@@ -58,8 +58,7 @@ Comparing data/test_candidates.csv (auto-labeled) against data/test_verified.csv
 
 Of the 22 changed labels: `4` false positives were cleared (`>0 -> 0`), `0` profane comments were missed (`0 -> >0`), `15` were downgraded (`13` from `3 -> 2`, separating non-slur profanity from `slur_or_hate`), and `3` were upgraded.
 
-Reproduce these metrics:
-
+Reproduce these metrics and regenerate `data/eda_charts/human_audit_heatmap.png`:
 ```bash
 python preprocessing/compare_labels.py
 ```
