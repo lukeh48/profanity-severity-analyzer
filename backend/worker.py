@@ -10,7 +10,8 @@ import os
 import time
 
 import config
-from profanity import ProfanityScorer, pad_segments
+from bert_scorer import make_scorer
+from profanity import pad_segments
 
 log = logging.getLogger("bridge")
 RATING_ORDER = ["mild", "strong", "severe"]
@@ -51,12 +52,12 @@ def main():
     from transcribe import Transcriber
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-    scorer = ProfanityScorer(config.MODEL_PATH, config.MIN_CONFIDENCE, config.CONTEXT_WORDS)
+    scorer, scorer_name = make_scorer(config)
     transcriber = Transcriber(config.WHISPER_MODEL, config.WHISPER_DEVICE, config.WHISPER_COMPUTE,
                               config.WHISPER_LANGUAGE, config.WHISPER_PROMPT, config.USE_VAD,
                               config.WHISPER_THREADS)
     client = ServerClient()
-    log.info("worker ready (whisper=%s on %s)", config.WHISPER_MODEL, config.WHISPER_DEVICE)
+    log.info("worker ready (whisper=%s on %s, scorer=%s)", config.WHISPER_MODEL, config.WHISPER_DEVICE, scorer_name)
 
     while True:
         try:

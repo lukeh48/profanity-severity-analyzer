@@ -2,6 +2,7 @@
 
     python try_local.py clip.mp4            # uses the model from config.py (small.en by default)
     python try_local.py clip.mp4 base.en    # pick a faster Whisper model
+    SCORER=tfidf python try_local.py clip.mp4   # the old model only (SCORER=hybrid: DistilBERT; default: DistilBERT if it is installed)
 """
 import sys
 import time
@@ -10,7 +11,8 @@ import warnings
 warnings.filterwarnings("ignore")
 
 import config
-from profanity import ProfanityScorer, pad_segments
+from bert_scorer import make_scorer
+from profanity import pad_segments
 from transcribe import Transcriber
 
 
@@ -24,7 +26,8 @@ def main():
     transcriber = Transcriber(model, config.WHISPER_DEVICE, config.WHISPER_COMPUTE,
                               config.WHISPER_LANGUAGE, config.WHISPER_PROMPT, config.USE_VAD,
                               config.WHISPER_THREADS)
-    scorer = ProfanityScorer(config.MODEL_PATH, config.MIN_CONFIDENCE, config.CONTEXT_WORDS)
+    scorer, scorer_name = make_scorer(config)
+    print(f"Scorer: {scorer_name}")
 
     started = time.time()
     last = [0]

@@ -43,3 +43,6 @@ Thumbs.db
 
 # test coverage
 coverage/
+# the exported DistilBERT model (~250 MB): share it through Drive, not git
+model/profanity_severity_distilbert/
+*.safetensors
