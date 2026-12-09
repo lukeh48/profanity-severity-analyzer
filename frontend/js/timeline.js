@@ -46,7 +46,8 @@ export function mergeFlags(segments, maxGap = MERGE_GAP_SECONDS) {
 
 // The main function: segments + video length -> one "marker" per merged group.
 // Each marker has everything the UI needs, so the UI doesn't do any math.
-export function toTimelineMarkers(segments, duration, maxGap = MERGE_GAP_SECONDS) {
+// textFor(segment) decides which words to show in the hover text (so the page can censor them).
+export function toTimelineMarkers(segments, duration, maxGap = MERGE_GAP_SECONDS, textFor = (s) => s.text) {
   if (!duration || duration <= 0) return [];
 
   return mergeFlags(segments, maxGap).map((group, i) => {
@@ -60,7 +61,7 @@ export function toTimelineMarkers(segments, duration, maxGap = MERGE_GAP_SECONDS
     const widthPct = Math.max(rawWidth, MIN_MARKER_WIDTH_PCT);
     const positionPct = Math.min((group.start_time / duration) * 100, 100 - widthPct);
 
-    const quotes = group.segments.map((s) => `"${s.text}"`).join(" / ");
+    const quotes = group.segments.map((s) => `"${textFor(s)}"`).join(" / ");
 
     return {
       id: `marker-${i}`,

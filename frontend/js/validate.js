@@ -33,6 +33,10 @@ export function validateAnalysis(data) {
     if (!SEVERITY_ORDER.includes(seg.severity)) {
       throw new Error(`${where}.severity must be one of: ${SEVERITY_ORDER.join(", ")}.`);
     }
+    // word is optional: the flagged word itself (used by the "Censor flagged words" switch)
+    if (seg.word !== undefined && typeof seg.word !== "string") {
+      throw new Error(`${where}.word must be text (or left out).`);
+    }
     // context is optional (a short note like "directed at a person")
     if (seg.context !== undefined && typeof seg.context !== "string") {
       throw new Error(`${where}.context must be text (or left out).`);

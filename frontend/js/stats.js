@@ -54,9 +54,14 @@ export function weightedScore(segments) {
 
 // Walk the audiences strictest -> most relaxed; return the first one whose
 // limits the video stays under. "Kids" means safe for everyone; "Adults" means adults only.
-export function getVerdict(severeCount, scorePerMinute) {
+// A video's score may be up to the LARGER of the audience's fixed allowance and its per-minute rate
+// times the video's length, so short clips get the allowance and long videos get the rate.
+// Some audiences also cap a whole severity outright (Kids: no strong words at all, however long the video).
+export function getVerdict(counts, score, duration) {
+  const minutes = duration > 0 ? duration / 60 : 0;          // length unknown -> only the allowance counts
   for (const a of AUDIENCES) {
-    if (severeCount <= a.maxSevere && scorePerMinute <= a.maxScorePerMinute) return a.name;
+    const allowedScore = Math.max(a.maxScoreShort, minutes > 0 ? a.maxScorePerMinute * minutes : 0);
+    if (counts.severe <= a.maxSevere && counts.strong <= a.maxStrong && score <= allowedScore) return a.name;
   }
   return AUDIENCES[AUDIENCES.length - 1].name;
 }
@@ -85,6 +90,6 @@ export function computeStats(allSegments, duration, sensitivity = "mild") {
     minuteBuckets: minuteBuckets(segments, duration),
     weightedScore: score,
     scorePerMinute,
-    verdict: getVerdict(countsBySeverity.severe, scorePerMinute),
+    verdict: getVerdict(countsBySeverity, score, duration),
   };
 }

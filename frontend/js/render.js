@@ -73,7 +73,8 @@ export function renderTimeline(els, markers, ticks, onSeek) {
   }));
 }
 
-export function renderMoments(list, segments, onSeek) {
+// textFor(segment) decides which words to show for each moment (so the page can censor them).
+export function renderMoments(list, segments, onSeek, textFor = (s) => s.text) {
   const sorted = [...segments].sort((a, b) => a.start_time - b.start_time);
 
   if (sorted.length === 0) {
@@ -88,7 +89,7 @@ export function renderMoments(list, segments, onSeek) {
     const badge = make("span", "badge", SEVERITY_LABEL[seg.severity]);
     paint(badge, seg.severity);
 
-    const text = make("p", "moment-text", `"${seg.text}"`);
+    const text = make("p", "moment-text", `"${textFor(seg)}"`);
     if (seg.context) text.append(make("span", "moment-context", ` · ${seg.context}`));
 
     const jump = make("button", "btn-secondary jump", "Jump");

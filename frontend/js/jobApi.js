@@ -6,7 +6,8 @@
 // "http://100.104.49.87" (the server must then allow cross-origin requests), or just
 // use the demo job, which needs no server.
 export const SERVER_ORIGIN = "";
-const API_BASE = `${SERVER_ORIGIN}/wp-json/rater/v1`;
+export const API_BASE = `${SERVER_ORIGIN}/wp-json/rater/v1`;
+export const IMPORT_BASE = `${SERVER_ORIGIN}/wp-json/vulgarity/v1`;   // our plugin's link-import endpoints
 
 export const DEMO_KEY = "demo";
 
@@ -47,7 +48,8 @@ export function pollIntervalMs(key) {
 
 export async function fetchJob(key, { signal } = {}) {
   if (key === DEMO_KEY) {
-    return demoJobAt((Date.now() - demoStartedAt) / 1000, globalThis.location?.href ?? "http://localhost/");
+    // The demo video sits next to the js folder, wherever this page is being shown from.
+    return demoJobAt((Date.now() - demoStartedAt) / 1000, new URL("../", import.meta.url).href);
   }
   const response = await fetch(`${API_BASE}/jobs/${encodeURIComponent(key)}`, {
     signal, headers: { Accept: "application/json" },
