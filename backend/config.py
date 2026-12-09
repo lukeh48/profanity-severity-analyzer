@@ -42,7 +42,7 @@ BERT_MODEL_DIR = Path(os.getenv("BERT_MODEL", HERE.parent / "model" / "profanity
 BERT_DEVICE = os.getenv("BERT_DEVICE", "")                              # "" = the GPU if there is one, else the CPU
 BERT_BATCH = int(os.getenv("BERT_BATCH", "64"))
 BERT_MIN_CONFIDENCE = float(os.getenv("BERT_MIN_CONFIDENCE", "0.6"))    # how sure DistilBERT must be of a flag
-BERT_WINDOW_WORDS = int(os.getenv("BERT_WINDOW_WORDS", "8"))            # words it reads on each side of the word
+BERT_WINDOW_WORDS = int(os.getenv("BERT_WINDOW_WORDS", "6"))            # words it reads on each side of the word
 BERT_CANDIDATE_FLOOR = float(os.getenv("BERT_CANDIDATE_FLOOR", "0.2"))  # the old model's "worth a look" bar (lower = more words checked)
 BERT_MIN_DROP = float(os.getenv("BERT_MIN_DROP", "0.25"))               # how much cleaner the phrase must get without the word
 
