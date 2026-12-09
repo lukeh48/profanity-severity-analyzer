@@ -68,7 +68,7 @@ assert.equal(analysis.video_id, real.key);
 assert.equal(analysis.duration, 487);
 assert.deepEqual(analysis.segments[0], {
   start_time: 12.2, end_time: 13.0, text: "oh f*** I forgot to hit record",
-  severity: "strong", confidence: 0.9, context: "exclamation",
+  severity: "strong", confidence: 0.9, word: "f***", context: "exclamation",
 });
 assert.equal(analysis.segments[1].text, "damn");                    // no phrase sent -> falls back to the word
 assert.equal("confidence" in analysis.segments[1], false);           // optional keys are left out, not set to undefined

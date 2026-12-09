@@ -61,17 +61,28 @@ export const PLAYBACK_MODES = {
 // Audience thresholds, ordered from STRICTEST to most relaxed.
 // A video's verdict is the first audience whose limits it stays under.
 //   maxSevere         : most severe flags allowed
-//   maxScorePerMinute : most weighted-score points per minute allowed
+//   maxStrong         : most strong flags allowed (Kids: none, whatever the score)
+//   maxScoreShort     : weighted-score points always allowed, whatever the video's length
+//   maxScorePerMinute : extra points allowed for each minute of video (see below)
 //   phrase            : how the audience reads in a sentence ("Not for kids")
 //   rating            : the sentence shown when this audience is the VERDICT
 // These numbers are placeholders: tune them with your team.
+//
+// Each audience has TWO limits, and a video passes if it is under the bigger of them:
+//   maxScoreShort     : a fixed allowance of score points. It protects short clips, where one slip
+//                       would otherwise look huge (one mild word in 30 s = 2 points per minute).
+//   maxScorePerMinute : a rate. It lets longer videos have more, as long as it stays rare.
+// allowed points = the larger of maxScoreShort and (maxScorePerMinute x minutes). Because it is the
+// larger of the two, there is no sudden jump at any video length: the allowance simply stops being the
+// bigger number once the video is long enough (Kids: 20 min, Teens: 8 min, Workplace: 4 min).
+// Score points: mild = 1, strong = 2, severe = 3 (SEVERITY_WEIGHT above).
 export const AUDIENCES = [
   { name: "Kids",      phrase: "kids",          rating: "Safe for all audiences.",
-    maxSevere: 0,        maxScorePerMinute: 0 },
+    maxSevere: 0, maxStrong: 0,        maxScoreShort: 2,        maxScorePerMinute: 0.1 },
   { name: "Teens",     phrase: "teens",         rating: "Fine for teens and older viewers.",
-    maxSevere: 0,        maxScorePerMinute: 0.5 },
+    maxSevere: 0, maxStrong: Infinity, maxScoreShort: 4,        maxScorePerMinute: 0.5 },
   { name: "Workplace", phrase: "the workplace", rating: "Fine for workplaces and adult viewers.",
-    maxSevere: 0,        maxScorePerMinute: 1.5 },
+    maxSevere: 0, maxStrong: Infinity, maxScoreShort: 6,        maxScorePerMinute: 1.5 },
   { name: "Adults",    phrase: "adults",        rating: "Adults only.",
-    maxSevere: Infinity, maxScorePerMinute: Infinity },
+    maxSevere: Infinity, maxStrong: Infinity, maxScoreShort: Infinity, maxScorePerMinute: Infinity },
 ];

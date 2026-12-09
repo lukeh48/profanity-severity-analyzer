@@ -85,7 +85,7 @@ export function describeJob(job) {
 // One segment from the server -> one segment in OUR format.
 //   start -> start_time, end -> end_time
 //   text is the surrounding phrase if the worker sends one, otherwise just the flagged word
-//   severity (and optional confidence / context) must be added by the worker
+//   severity (and optional confidence / context / word) must be added by the worker
 function toSegment(raw) {
   const segment = {
     start_time: raw.start,
@@ -94,6 +94,7 @@ function toSegment(raw) {
     severity: raw.severity,
   };
   if (raw.confidence !== undefined) segment.confidence = raw.confidence;
+  if (typeof raw.word === "string") segment.word = raw.word;     // lets the page censor the phrase
   if (raw.context !== undefined) segment.context = raw.context;
   return segment;
 }

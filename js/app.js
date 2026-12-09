@@ -3,12 +3,15 @@
 // The calculations live in stats.js / timeline.js / suitability.js / muteSkip.js, the
 // drawing helpers in render.js and charts.js; this file calls them in the right order.
 
-import { extractVideoId } from "./videoUrl.js";
-import { parseJobInput, fetchJob, resetDemo, pollIntervalMs, JobNotFoundError, DEMO_KEY, SERVER_ORIGIN } from "./jobApi.js";
+import { parseJobInput, fetchJob, resetDemo, pollIntervalMs, JobNotFoundError, DEMO_KEY, SERVER_ORIGIN, API_BASE, IMPORT_BASE } from "./jobApi.js";
+import { uploadVideo, checkFile, formatBytes } from "./upload.js";
+import { importFromLink, looksLikeWebLink } from "./linkImport.js";
+import { reportHeightToParent, reportJobToParent } from "./embed.js";
 import { describeJob, jobToAnalysis } from "./jobAdapter.js";
 import { computeStats } from "./stats.js";
 import { toTimelineMarkers, timelineTicks, formatTime } from "./timeline.js";
 import { describeSuitability } from "./suitability.js";
+import { flaggedWords, displayText } from "./censor.js";
 import { createMinuteChart, summarizeMinuteBuckets } from "./charts.js";
 import { createVideoPlayer } from "./player.js";
 import { seekTo, setTime, getCurrentTime, onTimeChange, attachPlayer } from "./playback.js";
@@ -20,10 +23,10 @@ import {
 } from "./render.js";
 
 // Wording lives in one place so it's easy to edit.
-const MSG_EMPTY = "Paste a job link or key to get started.";
-const MSG_INVALID = "That doesn't look like a job link or key. It should contain a 32-character code, like the one after ?job= on the Video Rater page.";
-const MSG_YOUTUBE = "YouTube links aren't supported yet. Upload the video file on the Video Rater page, then paste that job's link here.";
+const MSG_EMPTY = "Paste a job link or key, or upload a video file above.";
+const MSG_INVALID = "That doesn't look like a job key or a link to a video file. A job link contains a 32-character code. A video link is a YouTube link, a link from a supported site, or a direct file link ending in .mp4, .webm, etc. For other sites, download the video and upload the file.";
 const MSG_NOT_FOUND = "No job found with that key. Check the link and try again.";
+const MSG_UPLOAD_CANCELED = "Upload canceled.";
 const MSG_OFFLINE = "Can't reach the server. Retrying...";
 const MSG_NO_PLAY = "This browser can't play this video file";
 const MSG_NO_PLAY_DETAIL = "The analysis still works. Try another browser, or upload an MP4.";
@@ -31,6 +34,7 @@ const MSG_NO_PLAY_DETAIL = "The analysis still works. Try another browser, or up
 // ----- page elements, grabbed once -----
 const $ = (id) => document.getElementById(id);
 const els = {
+  dropzone: $("dropzone"), chooseBtn: $("choose-btn"), cancelBtn: $("cancel-btn"), fileInput: $("file-input"),
   form: $("open-form"), input: $("job-input"), inputError: $("input-error"), uploadLink: $("upload-link"),
   status: $("status"), progress: $("job-progress"),
   layout: $("layout"), resultsMain: $("results-main"), resultsSide: $("results-side"),
@@ -43,6 +47,7 @@ const els = {
   verdictHeadline: $("verdict-headline"), verdictDetail: $("verdict-detail"),
   verdictNote: $("verdict-note"), verdictChips: $("verdict-chips"),
   audience: $("audience"), sensitivity: $("sensitivity"), sensitivityTicks: $("sensitivity-ticks"),
+  censor: $("censor"),
   modeGroup: $("mode-group"),
   minuteChart: $("minute-chart"), minuteSummary: $("minute-summary"),
 };
@@ -54,7 +59,17 @@ const state = {
   sensitivity: SENSITIVITY_LEVELS[0].value,
   audience: "Teens",
   mode: "none",                   // none | mute | skip
+  censor: loadCensorChoice(),     // true = hide the flagged words in the moments list and timeline tooltips
 };
+
+// The choice is remembered in this browser. Storage can be blocked (private mode, embedded pages),
+// so every use is wrapped: if it fails, we just use the default (censored) and carry on.
+function loadCensorChoice() {
+  try { return localStorage.getItem("va-censor") !== "off"; } catch { return true; }
+}
+function saveCensorChoice(on) {
+  try { localStorage.setItem("va-censor", on ? "on" : "off"); } catch { /* not remembered: fine */ }
+}
 let pollToken = 0;                // bumped each time a job is opened, to stop an old poll loop
 let resultsNote = null;           // the sentence shown once results are ready (or why they failed)
 let resultsNoteKind = "info";
@@ -108,13 +123,18 @@ function update() {
   state.windows = buildWindows(stats.segments);             // what to mute/skip follows the slider too
 
   // 2) draw
+  // Words to hide come from ALL flagged segments (not just the ones the slider shows), because a hidden
+  // mild word can still sit inside the phrase of a strong one.
+  const words = flaggedWords(segments);
+  const textFor = (seg) => displayText(seg, state.censor, words);
+
   renderTimeline(
     { track: els.timelineTrack, ticks: els.timelineTicks },
-    toTimelineMarkers(stats.segments, duration),
+    toTimelineMarkers(stats.segments, duration, undefined, textFor),
     timelineTicks(duration),
     seekTo,
   );
-  renderMoments(els.momentsList, stats.segments, seekTo);
+  renderMoments(els.momentsList, stats.segments, seekTo, textFor);
   renderSuitability(
     { headline: els.verdictHeadline, detail: els.verdictDetail, note: els.verdictNote, chips: els.verdictChips },
     describeSuitability(stats, state.audience),
@@ -217,6 +237,7 @@ async function openJob(key) {
   const url = new URL(location.href);
   url.searchParams.set("job", key);
   history.replaceState(null, "", url);
+  reportJobToParent(key);                  // if we're inside another page, let it update its address too
   els.input.value = "";
   setStatus("Checking job...");
 
@@ -275,13 +296,97 @@ function clearInputError() {
   els.input.removeAttribute("aria-invalid");
 }
 
+// ----- uploading a video file -----
+let uploadController = null;      // set while an upload is running
+
+function setUploading(on) {
+  els.chooseBtn.disabled = on;
+  els.cancelBtn.hidden = !on;
+  els.cancelBtn.textContent = "Cancel";
+  els.dropzone.classList.toggle("is-busy", on);
+}
+
+// Both ways in (a file, or a link) share this: show progress, then hand the job key to openJob.
+// `label` is what we call the video in the status line; `run(options)` does the transfer.
+async function runIntake(verb, label, run) {
+  if (uploadController) return;                         // one at a time
+  const token = ++pollToken;                            // stop following any earlier job
+  resetResults();
+  clearInputError();
+  uploadController = new AbortController();
+  setUploading(true);
+  setStatus(`${verb} ${label}...`);
+  els.progress.hidden = false;
+  els.progress.value = 0;
+  els.progress.setAttribute("aria-label", `${verb} progress`);
+
+  try {
+    const key = await run({
+      signal: uploadController.signal,
+      onProgress: ({ sent, total, filename, phase, percent }) => {
+        if (phase === "fetching") {                     // the server is still downloading the video from YouTube
+          els.progress.value = (percent ?? 0) / 100;
+          setStatus(`Downloading the video from the link: ${Math.floor(percent ?? 0)}%`);
+          return;
+        }
+        els.progress.value = total ? sent / total : 0;
+        const name = filename || label;
+        setStatus(`${verb} ${name}: ${Math.floor((sent / total) * 100)}% (${formatBytes(sent)} of ${formatBytes(total)})`);
+      },
+    });
+    if (token !== pollToken) return;
+    openJob(key);                                       // from here it's the normal job flow
+  } catch (err) {
+    els.progress.hidden = true;
+    if (err.name === "AbortError") setStatus(MSG_UPLOAD_CANCELED);
+    else { console.error(err); setStatus(`${verb} failed. ${err.message}`, "error"); }
+    setOverlay("Your video will appear here", "Choose a video file or paste a link above.");
+  } finally {
+    uploadController = null;
+    setUploading(false);
+    els.progress.setAttribute("aria-label", "Analysis progress");
+  }
+}
+
+function startUpload(file) {
+  const check = checkFile(file);
+  if (!check.ok) { clearInputError(); setStatus(check.error, "error"); return; }
+  runIntake("Uploading", file.name, (opts) => uploadVideo(file, { apiBase: API_BASE, ...opts }));
+}
+
+function startLinkImport(url) {
+  runIntake("Importing", "video from link", (opts) => importFromLink(url, { apiBase: IMPORT_BASE, ...opts }));
+}
+
+els.chooseBtn.addEventListener("click", () => els.fileInput.click());
+els.fileInput.addEventListener("change", () => {
+  const file = els.fileInput.files[0];
+  els.fileInput.value = "";                             // so choosing the same file again still fires
+  if (file) startUpload(file);
+});
+els.cancelBtn.addEventListener("click", () => uploadController?.abort());
+
+// Drag and drop. The window-level handlers stop the browser from navigating away to the
+// video if it is dropped outside the box.
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => e.preventDefault());
+els.dropzone.addEventListener("dragover", (e) => { e.preventDefault(); els.dropzone.classList.add("is-dragover"); });
+els.dropzone.addEventListener("dragleave", () => els.dropzone.classList.remove("is-dragover"));
+els.dropzone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  els.dropzone.classList.remove("is-dragover");
+  const file = e.dataTransfer?.files?.[0];
+  if (file) startUpload(file);
+});
+
 els.form.addEventListener("submit", (event) => {
   event.preventDefault();                       // stop the browser reloading the page
   const raw = els.input.value.trim();
   if (!raw) { showInputError(MSG_EMPTY); return; }
   const key = parseJobInput(raw);
   if (key) { clearInputError(); openJob(key); return; }
-  showInputError(extractVideoId(raw) ? MSG_YOUTUBE : MSG_INVALID);
+  if (looksLikeWebLink(raw)) { els.input.value = ""; startLinkImport(raw); return; }
+  showInputError(MSG_INVALID);
 });
 els.input.addEventListener("input", clearInputError);
 
@@ -290,6 +395,13 @@ els.sensitivity.addEventListener("input", () => {
   state.sensitivity = SENSITIVITY_LEVELS[index].value;
   els.sensitivity.setAttribute("aria-valuetext", SENSITIVITY_LEVELS[index].label);
   setActiveTick(els.sensitivityTicks, index);
+  update();
+});
+
+els.censor.checked = state.censor;                        // show the remembered choice
+els.censor.addEventListener("change", () => {
+  state.censor = els.censor.checked;
+  saveCensorChoice(state.censor);
   update();
 });
 
@@ -306,7 +418,9 @@ els.modeGroup.addEventListener("change", (event) => {
 
 onTimeChange(updateProgress);                              // timeline fill follows the video
 
+reportHeightToParent();
+
 // Opened with ?job=... in the address (a saved or shared link)? Start right away.
 const jobFromAddress = parseJobInput(new URLSearchParams(location.search).get("job") ?? "");
 if (jobFromAddress) openJob(jobFromAddress);
-else setStatus("Open a job to see its results.");
+else setStatus("Upload a video, or open a job, to see its results.");
