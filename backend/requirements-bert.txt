@@ -1,0 +1,3 @@
+# Only needed for the DistilBERT scorer (bert_scorer.py). On Colab, torch is already installed.
+transformers>=4.40
+torch
