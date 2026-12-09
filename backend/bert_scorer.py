@@ -6,11 +6,12 @@ and the video page needs exact word times (to censor and to jump to). So the two
 
     1. FIND   the old model is run on every word with a LOW bar, so it points at anything that could be profane
               (including words like "ass" that it was unsure about before).
-    2. JUDGE  for each such word, DistilBERT reads a short phrase around it (the word and ~8 words on each side)
+    2. JUDGE  for each such word, DistilBERT reads a short phrase around it (the word and ~6 words on each side)
               and gives the severity: none / mild / strong / severe. That is the verdict that counts.
     3. CHECK  "is it THIS word?". A phrase can contain a profane word and a plain neighbour ("hell ... you"). So the
-              phrase is judged a second time with the word taken out. The word is flagged if the phrase stops looking
-              profane without it. (A word the old model was already sure about passes this check on its own.)
+              phrase is judged a second time with the word taken out, and the word is flagged only if the phrase stops
+              looking profane without it. To keep two profane words from hiding each other, the OTHER suspected words
+              are left out of the phrase while one word is judged.
 
 The output has exactly the same shape as ProfanityScorer.score_words, so the rest of the worker is unchanged:
     {start, end, word, text, severity, confidence}
@@ -23,6 +24,7 @@ import os
 from pathlib import Path
 
 NONE, MILD, STRONG, SEVERE = 0, 1, 2, 3
+RELATIVE_DROP = 0.6        # a word's drop must be at least this share of the biggest drop among the words near it
 SEVERITY = {MILD: "mild", STRONG: "strong", SEVERE: "severe"}     # same as profanity.py / the frontend
 
 
@@ -72,7 +74,7 @@ class BertClassifier:
 class HybridScorer:
     """tfidf: a ProfanityScorer (the finder).  classify: a function texts -> rows of 4 probabilities (the judge)."""
 
-    def __init__(self, tfidf, classify, min_confidence=0.6, window_words=8,
+    def __init__(self, tfidf, classify, min_confidence=0.6, window_words=6,
                  candidate_floor=0.2, min_drop=0.25):
         self.tfidf = tfidf
         self.classify = classify
@@ -102,9 +104,10 @@ class HybridScorer:
                 found.append((i, best[1], best[2]))
         return found
 
-    def _window(self, words, i, leave_out=False):
+    def _window(self, words, i, skip=()):
+        """The phrase around word i (about window_words on each side), leaving out the word positions in `skip`."""
         lo, hi = max(0, i - self.window_words), min(len(words), i + self.window_words + 1)
-        parts = [w.text.strip() for j, w in enumerate(words[lo:hi], start=lo) if not (leave_out and j == i)]
+        parts = [w.text.strip() for j, w in enumerate(words[lo:hi], start=lo) if j not in skip]
         return " ".join(p for p in parts if p)
 
     # -- steps 2 and 3 --
@@ -112,29 +115,55 @@ class HybridScorer:
         found = self._candidates(words)
         if not found:
             return []
-        with_word = [self._window(words, i) for i, _, _ in found]
-        without = [self._window(words, i, leave_out=True) for i, _, _ in found]
-        unique = sorted({t for t in with_word + without if t})
-        probs = dict(zip(unique, self.classify(unique)))
-        clean = [1.0, 0.0, 0.0, 0.0]                             # an empty phrase (a one-word window) is not profane
+        matched = {i: m for i, m, _ in found}
+        suspects = {i for i, _, old_flag in found if old_flag}    # words probably profane: kept OUT of the other words' phrases
+        flagged = {}                                              # word position -> (class, confidence)
+        pending = [i for i, _, _ in found]
+
+        # A phrase with two profane words in it can't be judged one word at a time ("go fuck yourself": is "yourself"
+        # profane too, or just standing next to a profane word?). So each word is judged in a phrase where the OTHER
+        # suspected words are left out. Words that get flagged join the suspects, and words near them are judged
+        # again (a few rounds at most).
+        for _ in range(4):
+            texts = {i: (self._window(words, i, suspects - {i}), self._window(words, i, suspects | {i})) for i in pending}
+            unique = sorted({t for pair in texts.values() for t in pair if t})
+            probs = dict(zip(unique, self.classify(unique))) if unique else {}
+            clean = [1.0, 0.0, 0.0, 0.0]                          # an empty phrase is not profane
+
+            verdicts = {}                                         # word position -> (class, confidence, drop)
+            for i in pending:
+                full, rest = texts[i]
+                row = probs.get(full, clean)
+                cls = max(range(4), key=lambda k: row[k])
+                if cls == NONE or row[cls] < self.min_confidence:
+                    continue                                      # the judge says no (this also vetoes old-model false alarms)
+                verdicts[i] = (cls, float(row[cls]), probs.get(rest, clean)[NONE] - row[NONE])   # drop: how much cleaner the phrase gets without THIS word
+
+            # A word needs a real drop, and nearly as big a one as the most responsible word beside it. (Otherwise a plain word
+            # next to a borderline profane one, e.g. "guy ... ass", can look guilty because removing ANY word changes the phrase.)
+            newly = {}
+            for i, (cls, confidence, drop) in verdicts.items():
+                nearby = max(d for j, (_, _, d) in verdicts.items() if abs(j - i) <= self.window_words)
+                if drop >= self.min_drop and drop >= RELATIVE_DROP * nearby:
+                    newly[i] = (cls, confidence)
+            if not newly:
+                break
+            flagged.update(newly)
+            suspects |= set(newly)
+            pending = [i for i in pending if i not in flagged and any(abs(j - i) <= self.window_words for j in newly)]
+            if not pending:
+                break
 
         segments = []
-        for (i, matched, old_flag), full, rest in zip(found, with_word, without):
-            row = probs[full]
-            cls = max(range(4), key=lambda k: row[k])
-            if cls == NONE or row[cls] < self.min_confidence:
-                continue                                         # the judge says no (this also vetoes old-model false alarms)
-            drop = probs.get(rest, clean)[NONE] - row[NONE]      # how much more "clean" the phrase gets without this word
-            if not (old_flag or drop >= self.min_drop):
-                continue                                         # the phrase is profane, but not because of THIS word
-            words_i = words[i]
+        for i in sorted(flagged):
+            cls, confidence = flagged[i]
             segments.append({
-                "start": round(words_i.start, 2),
-                "end": round(words_i.end, 2),
-                "word": matched,
-                "text": self._window(words, i),
+                "start": round(words[i].start, 2),
+                "end": round(words[i].end, 2),
+                "word": matched[i],
+                "text": self._window(words, i),                   # the phrase as it was said, for display
                 "severity": SEVERITY[cls],
-                "confidence": round(float(row[cls]), 3),
+                "confidence": round(confidence, 3),
             })
         return segments
 

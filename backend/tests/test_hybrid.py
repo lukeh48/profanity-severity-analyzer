@@ -18,6 +18,7 @@ class FakeTfidf:
         "fuck": [0.02, 0.05, 0.90, 0.03],     # the old model flags this itself
         "ass":  [0.40, 0.30, 0.25, 0.05],     # borderline: the old model missed these
         "you":  [0.45, 0.10, 0.45, 0.0],      # looks suspicious on its own (a known quirk)
+        "yourself": [0.18, 0.09, 0.06, 0.66], # the old model flags this on its own (a false alarm)
         "hello": [0.97, 0.01, 0.01, 0.01],    # clean
     }
 
@@ -36,7 +37,7 @@ def fake_judge(texts):
     rows = []
     for t in texts:
         words = set(t.lower().replace(",", "").replace(".", "").split())
-        if "fuck" in words and "hell" in words: rows.append([0.02, 0.03, 0.15, 0.80][::1])   # severe-ish together
+        if "fuck" in words and "hell" in words: rows.append([0.02, 0.03, 0.15, 0.80])        # worse together
         elif "fuck" in words:  rows.append([0.03, 0.07, 0.88, 0.02])
         elif "hell" in words:  rows.append([0.10, 0.85, 0.04, 0.01])
         elif "ass" in words:   rows.append([0.15, 0.10, 0.70, 0.05])
@@ -70,10 +71,13 @@ def test_plain_neighbour_is_not_flagged():
     # the phrase is profane because of "hell", but "you" next to it must not be flagged
     assert flags("hell no you should not") == [("hell", "mild")]
 
-def test_two_profane_words_are_both_flagged():
-    got = flags("fuck this hell hole")
-    assert ("fuck", "severe") in got and ("hell", "severe") in got and len(got) == 2   # the old model was sure of "fuck"; "hell" passes the drop check
-    # (each word's severity is the phrase's: that is what DistilBERT judged)
+def test_two_profane_words_are_both_flagged_each_with_its_own_severity():
+    # each word is judged with the other left out, so "hell" stays mild even though "fuck" is in the same sentence
+    assert flags("fuck this hell hole") == [("fuck", "strong"), ("hell", "mild")]
+
+def test_word_next_to_profanity_is_not_flagged():
+    # the old model is (wrongly) sure of "yourself", but without "fuck" the phrase is clean, so it is not flagged
+    assert flags("go fuck yourself now") == [("fuck", "strong")]
 
 def test_judge_can_veto_an_old_model_flag():
     s = HybridScorer(FakeTfidf(), lambda texts: [[0.9, 0.05, 0.03, 0.02] for _ in texts])   # judge: always clean
