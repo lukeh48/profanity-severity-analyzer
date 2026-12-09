@@ -5,7 +5,7 @@ Classifies text and transcript segments into four profanity severity levels (`0`
 ## Project Structure
 - `data/` — Curated training/test CSVs and EDA charts
 - `preprocessing/` — Data collection notebook, profanity lexicon, and label-validation script
-- `model/` — Model training notebook (`model_training.ipynb`) and saved classifier (`profanity_severity_model.joblib`)
+- `model/` — Model training notebook (`model_training.ipynb`), saved classifier (`profanity_severity_model.joblib`), and evaluation charts (`charts/`)
 - `frontend/` — Web UI, playback controls, visualizations, and frontend checks
 
 ## Dataset & Preprocessing
@@ -64,4 +64,20 @@ python preprocessing/compare_labels.py
 ```
 
 ## Model
-addMoreStuff
+## Baseline Model (`model/model_training.ipynb`)
+
+### Approach & Features
+- **Input:** Raw text only (`flagged_phrase` and `context_type` are excluded to prevent leakage)
+- **Vectorization:** `TfidfVectorizer` (unigrams + bigrams, `max_features=10000`, `sublinear_tf=True`, `max_df=0.95`)
+- **Validation Split:** Stratified 80/20 split on `data/train.csv` (`3,904` train / `976` test), plus blind final evaluation on `data/test_verified.csv` (`120` human-verified rows)
+
+### Internal Split Model Comparison (`n = 976`)
+| Model | Accuracy | Macro Precision | Macro Recall | Macro F1 |
+| :--- | :---: | :---: | :---: | :---: |
+| **Logistic Regression** *(selected)* | **73.7%** | **0.746** | **0.737** | **0.738** |
+| Linear SVC | 73.2% | 0.736 | 0.732 | 0.733 |
+| Multinomial Naive Bayes | 64.9% | 0.655 | 0.649 | 0.649 |
+
+### Human-Verified Benchmark (`data/test_verified.csv`, `n = 120`)
+- **Logistic Regression:** Accuracy `72.5%` | Macro Precision `0.702` | Macro Recall `0.711` | Macro F1 `0.697`
+- **Evaluation Charts (`model/charts/`):** Learning curve (`logreg_learning_curve.png`) and confusion matrices for both splits (`logreg_confusion_matrix_internal.png` `logreg_confusion_matrix_verified.png`).
