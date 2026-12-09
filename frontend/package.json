@@ -3,6 +3,6 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "node test/check.mjs && node test/charts_check.mjs && node test/url_check.mjs && node test/validate_check.mjs && node test/suitability_check.mjs && node test/job_check.mjs && node test/muteSkip_check.mjs && node test/jobApi_check.mjs"
+    "test": "node test/check.mjs && node test/charts_check.mjs && node test/url_check.mjs && node test/validate_check.mjs && node test/suitability_check.mjs && node test/job_check.mjs && node test/muteSkip_check.mjs && node test/jobApi_check.mjs && node test/upload_check.mjs && node test/linkImport_check.mjs && node test/censor_check.mjs"
   }
 }

@@ -10,22 +10,39 @@
   <div class="page">
 
     <header class="app-header">
+      <!--site-links-->
       <h1>Vulgarity Analyzer</h1>
-      <!-- A real <form>: pressing Enter works with no extra code.
-           "novalidate" turns off the browser's own popups; we show our own messages. -->
-      <form id="open-form" class="analyze-form" novalidate>
-        <label for="job-input" class="visually-hidden">Job link or key</label>
-        <input id="job-input" name="job" type="text" autocomplete="off" spellcheck="false"
-               placeholder="Paste a job link or key"
-               aria-describedby="input-hint input-error">
-        <button type="submit" id="open-btn" class="btn-primary">Open</button>
-      </form>
     </header>
-    <p id="input-hint" class="hint">
-      No job yet? <a id="upload-link" href="/video-rater/">Upload a video</a> on the Video Rater page,
-      then paste its page link here, or <a href="?job=demo">try the demo</a>.
-    </p>
-    <p id="input-error" class="error" role="alert" hidden></p>
+
+    <!-- One place to start: paste a link and press Go, OR choose / drop a video file.
+         The dashed box accepts dropped files. The link box is a real <form>, so pressing Enter works with no
+         extra code ("novalidate" turns off the browser's own popups; we show our own messages).
+         The hidden file input is what actually opens the file chooser. -->
+    <section class="dropzone" id="dropzone" aria-labelledby="upload-heading">
+      <h2 id="upload-heading" class="dropzone-title">Analyze a video</h2>
+      <div class="intake-row">
+        <form id="open-form" class="analyze-form" novalidate>
+          <label for="job-input" class="visually-hidden">Video link, job link or job key</label>
+          <input id="job-input" name="job" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="Paste a video link or job key"
+                 aria-describedby="input-hint input-error">
+          <button type="submit" id="open-btn" class="btn-primary">Go</button>
+        </form>
+        <span class="or" aria-hidden="true">or</span>
+        <div class="dropzone-actions">
+          <button type="button" id="choose-btn" class="btn-primary" aria-describedby="input-hint">Choose video file</button>
+          <button type="button" id="cancel-btn" class="btn-secondary" hidden>Cancel</button>
+        </div>
+      </div>
+      <input type="file" id="file-input" hidden
+             accept=".mp4,.mov,.m4v,.webm,.mkv,.avi,.mpg,.mpeg,.wmv,.flv,.3gp,.ts,video/*">
+      <p id="input-error" class="error" role="alert" hidden></p>
+      <p id="input-hint" class="card-note">
+        Paste a link from a supported site, a direct link to a video file, or a job link from the
+        <a id="upload-link" href="/video-rater/">Video Rater</a>. Or drop a video file here (up to 10 GB).
+        Videos over 60 minutes aren't supported.
+      </p>
+    </section>
 
     <!-- Screen readers announce changes to this line (for example "Extracting audio...") -->
     <p id="status" class="status" role="status"></p>
@@ -46,7 +63,7 @@
             <!-- Sits on top of the video while there's no video yet, or it can't play -->
             <div class="player-empty" id="player-empty">
               <p class="player-empty-title" id="player-empty-title">Your video will appear here</p>
-              <p class="player-empty-detail" id="player-empty-detail">Open a job above, or try the demo.</p>
+              <p class="player-empty-detail" id="player-empty-detail">Choose a video file or paste a link above.</p>
             </div>
             <p class="player-badge" id="player-badge" hidden></p>
           </div>
@@ -99,6 +116,11 @@
             <input type="range" id="sensitivity" min="0" max="2" step="1" value="0"
                    aria-valuetext="Mild and up">
             <div class="slider-ticks" id="sensitivity-ticks" aria-hidden="true"></div>
+          </div>
+
+          <div class="control">
+            <label class="check"><input type="checkbox" id="censor" checked> Censor flagged words</label>
+            <p class="card-note">Hides the swear words the analyzer flagged, in the flagged-moments list and the timeline hover text (for example f***). It doesn't change the video's sound: use Mute audio for that.</p>
           </div>
 
           <fieldset class="control" id="mode-group">
