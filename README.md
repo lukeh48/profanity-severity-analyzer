@@ -98,3 +98,14 @@ While TF-IDF + Logistic Regression runs in milliseconds on CPU, bag-of-words fea
 2. **WordPress Integration (`wordpress/`):** Custom plugins (`vulgarity-rating`, `vulgarity-analyzer`) providing chunked video uploads, direct/YouTube link importing, and REST job queue endpoints.
 3. **Private Mesh Networking (Tailscale):** Connects the WordPress web host to a decoupled Python compute worker without exposing raw ports or requiring continuous cloud GPU hosting.
 4. **Async ML Worker (`backend/worker.py` & `deployment/colab_worker_setup.ipynb`):** Polls for queued uploads, extracts 16 kHz mono audio via FFmpeg, transcribes word-level timestamps with `faster-whisper`, scores severity, and returns bleep spans to the player.
+
+## Setup & Run
+
+## Local Audio & Video Inference (Standalone)
+Requires Python 3.12 (recommended for prebuilt audio/ML wheels). Create a virtual environment, install dependencies from `backend/requirements.txt`, and run `try_local.py` on any audio or video file:
+```bash
+cd backend
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python try_local.py <path-to-audio-or-video> base.en
