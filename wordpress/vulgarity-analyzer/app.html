@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vulgarity Analyzer</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page">
+
+    <header class="app-header">
+      <!--site-links-->
+      <h1>Vulgarity Analyzer</h1>
+    </header>
+
+    <!-- One place to start: paste a link and press Go, OR choose / drop a video file.
+         The dashed box accepts dropped files. The link box is a real <form>, so pressing Enter works with no
+         extra code ("novalidate" turns off the browser's own popups; we show our own messages).
+         The hidden file input is what actually opens the file chooser. -->
+    <section class="dropzone" id="dropzone" aria-labelledby="upload-heading">
+      <h2 id="upload-heading" class="dropzone-title">Analyze a video</h2>
+      <div class="intake-row">
+        <form id="open-form" class="analyze-form" novalidate>
+          <label for="job-input" class="visually-hidden">Video link, job link or job key</label>
+          <input id="job-input" name="job" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="Paste a video link or job key"
+                 aria-describedby="input-hint input-error">
+          <button type="submit" id="open-btn" class="btn-primary">Go</button>
+        </form>
+        <span class="or" aria-hidden="true">or</span>
+        <div class="dropzone-actions">
+          <button type="button" id="choose-btn" class="btn-primary" aria-describedby="input-hint">Choose video file</button>
+          <button type="button" id="cancel-btn" class="btn-secondary" hidden>Cancel</button>
+        </div>
+      </div>
+      <input type="file" id="file-input" hidden
+             accept=".mp4,.mov,.m4v,.webm,.mkv,.avi,.mpg,.mpeg,.wmv,.flv,.3gp,.ts,video/*">
+      <p id="input-error" class="error" role="alert" hidden></p>
+      <p id="input-hint" class="card-note">
+        Paste a link from a supported site, a direct link to a video file, or a job link from the
+        <a id="upload-link" href="/video-rater/">Video Rater</a>. Or drop a video file here (up to 10 GB).
+        Videos over 60 minutes aren't supported.
+      </p>
+    </section>
+
+    <!-- Screen readers announce changes to this line (for example "Extracting audio...") -->
+    <p id="status" class="status" role="status"></p>
+    <progress id="job-progress" class="job-progress" max="1" value="0" hidden aria-label="Analysis progress"></progress>
+
+    <!-- "is-empty" = nothing opened yet, so the player takes the full width.
+         app.js removes it once results arrive and the side column appears. -->
+    <main class="layout is-empty" id="layout">
+
+      <!-- LEFT COLUMN: player, timeline, flagged moments -->
+      <div class="col">
+        <section aria-labelledby="player-heading">
+          <h2 id="player-heading" class="visually-hidden">Video player</h2>
+          <div class="player-frame">
+            <!-- The real player. "controls" gives play, pause, volume, and fullscreen for free.
+                 "playsinline" stops phones from forcing fullscreen. -->
+            <video id="video" controls playsinline preload="metadata"></video>
+            <!-- Sits on top of the video while there's no video yet, or it can't play -->
+            <div class="player-empty" id="player-empty">
+              <p class="player-empty-title" id="player-empty-title">Your video will appear here</p>
+              <p class="player-empty-detail" id="player-empty-detail">Choose a video file or paste a link above.</p>
+            </div>
+            <p class="player-badge" id="player-badge" hidden></p>
+          </div>
+        </section>
+
+        <div class="col" id="results-main" hidden>
+          <section class="card" aria-labelledby="timeline-heading">
+            <div class="card-head">
+              <h2 id="timeline-heading">Timeline</h2>
+              <p class="card-note">Click a marker to jump to that moment</p>
+            </div>
+            <div class="timeline-track" id="timeline-track">
+              <div class="timeline-progress" id="timeline-progress"></div>
+              <!-- one <button class="marker"> per flagged moment is added here by render.js -->
+            </div>
+            <div class="timeline-ticks" id="timeline-ticks" aria-hidden="true"></div>
+            <ul class="legend" id="timeline-legend"></ul>
+          </section>
+
+          <section class="card" aria-labelledby="moments-heading">
+            <h2 id="moments-heading">Flagged moments</h2>
+            <ul class="moments" id="moments-list"></ul>
+          </section>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: suitability, controls, chart -->
+      <div class="col" id="results-side" hidden>
+        <section class="card" aria-labelledby="suitability-heading">
+          <h2 id="suitability-heading" class="card-label">Suitability</h2>
+          <!-- aria-live: screen readers hear the new verdict when the controls change it -->
+          <div aria-live="polite">
+            <p class="verdict" id="verdict-headline"></p>
+            <p id="verdict-detail"></p>
+            <p class="card-note" id="verdict-note" hidden></p>
+          </div>
+          <ul class="chips" id="verdict-chips"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="controls-heading">
+          <h2 id="controls-heading">Controls</h2>
+
+          <div class="control">
+            <label for="audience">Audience</label>
+            <select id="audience"></select>
+          </div>
+
+          <div class="control">
+            <label for="sensitivity">Sensitivity</label>
+            <input type="range" id="sensitivity" min="0" max="2" step="1" value="0"
+                   aria-valuetext="Mild and up">
+            <div class="slider-ticks" id="sensitivity-ticks" aria-hidden="true"></div>
+          </div>
+
+          <div class="control">
+            <label class="check"><input type="checkbox" id="censor" checked> Censor flagged words</label>
+            <p class="card-note">Hides the swear words the analyzer flagged, in the flagged-moments list and the timeline hover text (for example f***). It doesn't change the video's sound: use Mute audio for that.</p>
+          </div>
+
+          <fieldset class="control" id="mode-group">
+            <legend>When flagged moments play</legend>
+            <label class="radio"><input type="radio" name="playback-mode" value="none" checked> Do nothing</label>
+            <label class="radio"><input type="radio" name="playback-mode" value="mute"> Mute audio</label>
+            <label class="radio"><input type="radio" name="playback-mode" value="skip"> Skip ahead</label>
+            <p class="card-note">Uses the Sensitivity setting above. Works while the video plays in this page.</p>
+          </fieldset>
+        </section>
+
+        <section class="card" aria-labelledby="chart-heading">
+          <h2 id="chart-heading">Profanity per minute</h2>
+          <div class="chart-box"><canvas id="minute-chart"></canvas></div>
+          <p class="card-note" id="minute-summary"></p>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Chart.js, pinned to an exact version. It must load BEFORE app.js. -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
