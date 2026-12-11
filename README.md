@@ -1,12 +1,16 @@
 # Profanity Severity Analyzer
-
 Classifies text and transcript segments into four profanity severity levels (`0`–`3`) using a supervised ML model and an interactive web player.
+
+**[Live Interactive UI Demo](https://lukeh48.github.io/profanity-severity-analyzer/?job=demo)**
 
 ## Project Structure
 - `data/` — Curated training/test CSVs and EDA charts
 - `preprocessing/` — Data collection notebook, profanity lexicon, and label-validation script
 - `model/` — Model training notebook (`model_training.ipynb`), saved classifier (`profanity_severity_model.joblib`), and evaluation charts (`charts/`)
 - `frontend/` — Web UI, playback controls, visualizations, and frontend checks
+- `backend/` — Audio transcription (`transcribe.py`), TF-IDF & hybrid DistilBERT scorers (`profanity.py`, `bert_scorer.py`), local CLI (`try_local.py`), and polling worker (`worker.py`)
+- `deployment/` — GPU inference worker notebook (`colab_worker_setup.ipynb`) for running `worker.py` with Whisper + DistilBERT over Tailscale
+- `wordpress/` — Custom WordPress plugins (`vulgarity-rating`, `vulgarity-analyzer`) for chunked video uploads, link importing, and job queue endpoints
 
 ## Dataset & Preprocessing
 
@@ -63,8 +67,7 @@ Reproduce these metrics and regenerate `data/eda_charts/human_audit_heatmap.png`
 python preprocessing/compare_labels.py
 ```
 
-## Model
-## Baseline Model (`model/model_training.ipynb`)
+### Baseline Model (`model/model_training.ipynb`)
 
 ### Approach & Features
 - **Input:** Raw text only (`flagged_phrase` and `context_type` are excluded to prevent leakage)
@@ -81,3 +84,17 @@ python preprocessing/compare_labels.py
 ### Human-Verified Benchmark (`data/test_verified.csv`, `n = 120`)
 - **Logistic Regression:** Accuracy `72.5%` | Macro Precision `0.702` | Macro Recall `0.711` | Macro F1 `0.697`
 - **Evaluation Charts (`model/charts/`):** Learning curve (`logreg_learning_curve.png`) and confusion matrices for both splits (`logreg_confusion_matrix_internal.png` `logreg_confusion_matrix_verified.png`).
+
+### Contextual Upgrade: Hybrid TF-IDF + DistilBERT Scorer (`backend/bert_scorer.py`)
+While TF-IDF + Logistic Regression runs in milliseconds on CPU, bag-of-words features cannot disambiguate surrounding sentence context. `HybridScorer` pairs both models:
+1. **Candidate Recall (`ProfanityScorer`):** Flags any word above a low probability floor (`0.20`) to catch borderline terms.
+2. **Contextual Verification (`BertClassifier`):** Fine-tuned `distilbert-base-uncased` (`model/distilbert_training.ipynb`) evaluates a `±6`-word window around each candidate word to assign final severity (`0`–`3`).
+3. **Leave-One-Out Attribution:** Re-scores the window with the candidate word removed (`min_drop >= 0.25`) so neutral neighbors next to profanity are not falsely flagged.
+
+*(The ~250 MB fine-tuned DistilBERT weights are excluded from Git; `backend/config.py` defaults to `SCORER="auto"`, using DistilBERT when present and falling back to the lightweight `.joblib` model on CPU.)*
+
+## System Architecture & Deployment
+1. **Interactive Web Player (`frontend/`):** HTML5/JavaScript interface with clickable timeline markers, per-minute Chart.js breakdowns, audience suitability ratings (`Kids`, `Teens`, `Workplace`, `Adults`), and real-time mute/skip playback controls.
+2. **WordPress Integration (`wordpress/`):** Custom plugins (`vulgarity-rating`, `vulgarity-analyzer`) providing chunked video uploads, direct/YouTube link importing, and REST job queue endpoints.
+3. **Private Mesh Networking (Tailscale):** Connects the WordPress web host to a decoupled Python compute worker without exposing raw ports or requiring continuous cloud GPU hosting.
+4. **Async ML Worker (`backend/worker.py` & `deployment/colab_worker_setup.ipynb`):** Polls for queued uploads, extracts 16 kHz mono audio via FFmpeg, transcribes word-level timestamps with `faster-whisper`, scores severity, and returns bleep spans to the player.

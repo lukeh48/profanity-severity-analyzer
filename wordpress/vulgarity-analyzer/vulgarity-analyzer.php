@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Vulgarity Analyzer (front end)
- * Description: Hosts the Vulgarity Analyzer results page (open it from the "Open analyzer" link on the Plugins screen) and lets it import videos from direct links. It does not change the Video Rater; it only calls its public upload endpoints.
+ * Plugin Name: Profanity Severity Analyzer
+ * Description: Hosts the Profanity Severity Analyzer results page (open it from the "Open analyzer" link on the Plugins screen) and lets it import videos from direct links. It does not change the Video Rater; it only calls its public upload endpoints.
  * Version: 1.0.4
- * Author: CMPSC 445 project team
+ * Author: Profanity Severity Analyzer Team
  */
 
 // Stop if this file is opened directly instead of through WordPress.
@@ -47,7 +47,7 @@ $va_shortcode = function () {
 	ob_start();
 	?>
 	<div id="<?php echo esc_attr( $id ); ?>-wrap">
-		<iframe id="<?php echo esc_attr( $id ); ?>" src="<?php echo esc_url( $src ); ?>" title="Vulgarity Analyzer"
+		<iframe id="<?php echo esc_attr( $id ); ?>" src="<?php echo esc_url( $src ); ?>" title="Profanity Severity Analyzer"
 			style="display:block;width:100%;height:900px;border:0;border-radius:12px;background:#1A212B;"
 			allow="fullscreen" allowfullscreen></iframe>
 	</div>

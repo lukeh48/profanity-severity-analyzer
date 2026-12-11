@@ -1,10 +1,10 @@
 <?php
 /**
- * Plugin Name: Vulgarity Rating
- * Description: A simple page that gives a video's audience rating (Kids, Teens, Workplace or Adults), a ring chart of its flagged moments, and a "Recent videos" list kept in each visitor's own browser. Needs the Vulgarity Analyzer plugin, which supplies the audience rules, the upload and the link import.
+ * Plugin Name: Profanity Severity Rating
+ * Description: A simple page that gives a video's audience rating (Kids, Teens, Workplace or Adults), a ring chart of its flagged moments, and a "Recent videos" list kept in each visitor's own browser. Needs the Profanity Severity Analyzer plugin, which supplies the audience rules, the upload and the link import.
  * Version: 1.0.0
  * Requires Plugins: vulgarity-analyzer
- * Author: CMPSC 445 project team
+ * Author: Profanity Severity Analyzer Team
  */
 
 // Stop if this file is opened directly instead of through WordPress.
