@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Rating</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!--config-->
+</head>
+<body>
+  <div class="page">
+
+    <header class="app-header">
+      <!--site-links-->
+      <h1>Video Rating</h1>
+      <p class="tagline">Find out which audiences a video is suitable for.</p>
+    </header>
+
+    <!-- Start here: paste a link OR choose / drop a video file. Same box as the Analyzer. -->
+    <section class="dropzone" id="dropzone" aria-labelledby="intake-heading">
+      <h2 id="intake-heading" class="dropzone-title">Rate a video</h2>
+      <div class="intake-row">
+        <form id="open-form" class="analyze-form" novalidate>
+          <label for="job-input" class="visually-hidden">Video link</label>
+          <input id="job-input" name="job" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="Paste a video link" aria-describedby="input-hint input-error">
+          <button type="submit" class="btn-primary">Go</button>
+        </form>
+        <span class="or" aria-hidden="true">or</span>
+        <div class="dropzone-actions">
+          <button type="button" id="choose-btn" class="btn-primary" aria-describedby="input-hint">Choose video file</button>
+          <button type="button" id="cancel-btn" class="btn-secondary" hidden>Cancel</button>
+        </div>
+      </div>
+      <input type="file" id="file-input" hidden
+             accept=".mp4,.mov,.m4v,.webm,.mkv,.avi,.mpg,.mpeg,.wmv,.flv,.3gp,.ts,video/*">
+      <p id="input-error" class="error" role="alert" hidden></p>
+      <p id="input-hint" class="card-note">
+        Paste a link from a supported site or a direct link to a video file, or drop a video file here
+        (up to 10 GB). Videos over 60 minutes aren't supported.
+      </p>
+    </section>
+
+    <p id="status" class="status" role="status"></p>
+    <progress id="job-progress" class="job-progress" max="1" value="0" hidden aria-label="Progress"></progress>
+
+    <!-- The rating for the video just analyzed (or picked from the list). Filled in by app.js. -->
+    <section class="card result" id="result" aria-labelledby="result-name" hidden>
+      <p class="card-label">Audience rating</p>
+      <h2 id="result-name" class="result-name" tabindex="-1"></h2>
+      <div class="result-grid">
+        <div class="result-rating">
+          <p class="verdict-pill" id="result-verdict"></p>
+          <p class="rating-text" id="result-sentence"></p>
+          <ul class="fit-list" id="result-fit" aria-label="Suitability by audience"></ul>
+        </div>
+        <div class="result-donut">
+          <div id="donut-box"></div>
+          <ul class="legend-list" id="donut-legend" aria-label="Flagged moments by severity"></ul>
+        </div>
+      </div>
+      <p class="card-note" id="result-meta"></p>
+      <p class="result-actions"><a id="full-link" class="btn-secondary link-btn" href="#" target="_top" hidden>Open full analysis</a></p>
+    </section>
+
+    <!-- Recent videos: saved in this browser only. -->
+    <section class="card recent" id="recent" aria-labelledby="recent-heading" hidden>
+      <div class="card-head">
+        <h2 id="recent-heading" tabindex="-1">Recent videos</h2>
+        <p class="card-note">Saved in this browser only. Nobody else can see this list.</p>
+      </div>
+      <div class="recent-tools">
+        <fieldset class="filter" id="filter">
+          <legend>Show videos rated</legend>
+          <div class="filter-row" id="filter-row"></div>
+        </fieldset>
+        <div class="search">
+          <label for="search">Search by file name</label>
+          <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search by file name">
+        </div>
+      </div>
+      <p class="card-note" id="recent-count" role="status"></p>
+      <ul class="recent-list" id="recent-list"></ul>
+    </section>
+
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

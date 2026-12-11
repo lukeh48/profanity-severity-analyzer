@@ -1,0 +1,145 @@
+/*
+ * skin.css — the site-wide dark look, using the same palette as the Analyzer.
+ *
+ * How it works (Twenty Twenty-Five and other block themes): the theme paints everything from a few
+ * named colors ("base" = background, "contrast" = text, "accent-1..6"). Instead of fighting hundreds
+ * of rules, we REDEFINE those colors once, on <body>, and the whole theme follows. After that come
+ * small touches for buttons, forms, tables, links, and the animations.
+ *
+ * Turn it off: Settings > Analyzer site skin, or add ?skin=off to any page's address to compare.
+ * Every animation is switched off for visitors who ask their device for "reduced motion".
+ */
+
+:root { color-scheme: dark; }
+
+body {
+  /* the Analyzer's palette */
+  --va-page:   #1A212B;   /* page background */
+  --va-card:   #232B36;   /* boxes, table headers, code */
+  --va-line:   #3A4452;   /* thin borders */
+  --va-field:  #8794A6;   /* input outlines (clearly visible) */
+  --va-hover:  #2E3947;
+  --va-ink:    #EEF1F4;   /* main text */
+  --va-muted:  #B6BFCA;   /* secondary text */
+  --va-accent: #74C0FC;
+  --va-accent-hover: #A5D8FF;
+  --va-accent-ink: #0E1620; /* text ON the accent color */
+
+  /* ...handed to the theme under its own color names */
+  --wp--preset--color--base:     var(--va-page);
+  --wp--preset--color--contrast: var(--va-ink);
+  --wp--preset--color--accent-1: var(--va-accent);
+  --wp--preset--color--accent-2: var(--va-hover);
+  --wp--preset--color--accent-3: var(--va-accent);
+  --wp--preset--color--accent-4: var(--va-muted);
+  --wp--preset--color--accent-5: var(--va-card);
+  --wp--preset--color--accent-6: color-mix(in srgb, #fff 18%, transparent);
+
+  background-color: var(--va-page);
+  color: var(--va-ink);
+}
+
+::selection { background: var(--va-accent); color: var(--va-accent-ink); }
+
+/* ---------- links ---------- */
+a { text-decoration-thickness: 1px; text-underline-offset: .18em; transition: color .2s ease, text-decoration-color .2s ease; }
+main a:not(.wp-element-button):not(.wp-block-button__link) { color: var(--va-accent); }
+main a:not(.wp-element-button):not(.wp-block-button__link):hover { color: var(--va-accent-hover); }
+
+/* ---------- header and menu ---------- */
+header.wp-block-template-part { border-bottom: 1px solid var(--va-line); }
+.wp-block-site-title a { color: var(--va-ink); text-decoration: none; }
+.wp-block-site-title a:hover { color: var(--va-accent); }
+
+/* menu links get an underline that grows in from the left on hover */
+.wp-block-navigation a, footer .wp-block-navigation a {
+  text-decoration: none; color: var(--va-ink);
+  background: linear-gradient(var(--va-accent), var(--va-accent)) 0 100% / 0 2px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size .25s ease, color .2s ease;
+}
+.wp-block-navigation a:hover, .wp-block-navigation a:focus-visible { background-size: 100% 2px; color: var(--va-accent-hover); }
+.wp-block-navigation .current-menu-item > a, .wp-block-navigation a[aria-current="page"] { background-size: 100% 2px; color: var(--va-accent); }
+/* the phone menu opens as a dark panel */
+.wp-block-navigation__responsive-container.is-menu-open { background-color: var(--va-page) !important; color: var(--va-ink) !important; }
+
+/* ---------- footer ---------- */
+footer.wp-block-template-part { border-top: 1px solid var(--va-line); color: var(--va-muted); }
+footer .wp-block-site-title a { color: var(--va-ink); }
+footer.wp-block-template-part a { color: var(--va-muted); }
+
+/* ---------- headings, quotes, code, lines ---------- */
+blockquote, .wp-block-quote { border-left: 3px solid var(--va-accent); }
+code, pre, .wp-block-code { background: var(--va-card); color: var(--va-ink); border: 1px solid var(--va-line); border-radius: 8px; }
+code { padding: .1em .35em; }
+pre, .wp-block-code { padding: 1rem; }
+hr, .wp-block-separator { border-color: var(--va-line); background-color: var(--va-line); color: var(--va-line); }
+
+/* ---------- buttons ---------- */
+.wp-element-button, .wp-block-button__link, button, input[type="submit"], input[type="button"] {
+  background-color: var(--va-accent); color: var(--va-accent-ink);
+  border: 1px solid transparent; font-weight: 600; cursor: pointer;
+  transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+/* plain buttons from other plugins (not WordPress button blocks) get comfortable padding and rounded corners */
+button:not(.wp-element-button):not(.wp-block-button__link), input[type="submit"], input[type="button"] { padding: .6rem 1.2rem; border-radius: 8px; font: inherit; font-weight: 600; }
+.wp-element-button:hover, .wp-block-button__link:hover, button:hover, input[type="submit"]:hover, input[type="button"]:hover {
+  background-color: var(--va-accent-hover); color: var(--va-accent-ink);
+  transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+}
+.wp-element-button:active, .wp-block-button__link:active, button:active { transform: translateY(0); box-shadow: none; }
+.wp-block-button.is-style-outline .wp-block-button__link, .wp-block-button__link.is-style-outline {
+  background-color: transparent; color: var(--va-ink); border: 1px solid var(--va-field);
+}
+.wp-block-button.is-style-outline .wp-block-button__link:hover { background-color: var(--va-hover); color: var(--va-ink); border-color: var(--va-accent); }
+.wp-block-navigation button, .wp-block-navigation__responsive-container-open, .wp-block-navigation__responsive-container-close {
+  background: transparent; color: var(--va-ink); box-shadow: none; transform: none;
+}
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--va-accent); outline-offset: 3px;
+}
+
+/* ---------- forms ---------- */
+input[type="text"], input[type="email"], input[type="url"], input[type="search"], input[type="password"], input[type="number"], input[type="tel"], textarea, select {
+  background-color: var(--va-card); color: var(--va-ink);
+  border: 1px solid var(--va-field); border-radius: 8px; padding: .55rem .75rem;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--va-accent); box-shadow: 0 0 0 3px rgba(116, 192, 252, .25); }
+::placeholder { color: #8D99A8; opacity: 1; }
+input[type="file"] { color: var(--va-muted); }
+input[type="file"]::file-selector-button {
+  background: var(--va-accent); color: var(--va-accent-ink); border: 0; border-radius: 8px; padding: .5rem .9rem; font-weight: 600; cursor: pointer; margin-right: .75rem;
+}
+progress { accent-color: var(--va-accent); }
+
+/* ---------- tables ---------- */
+table, .wp-block-table table { border-color: var(--va-line); border-collapse: collapse; }
+th, td, .wp-block-table th, .wp-block-table td { border-color: var(--va-line) !important; }
+th, .wp-block-table thead th { background: var(--va-card); color: var(--va-ink); }
+.wp-block-table thead { border-bottom-color: var(--va-accent); }
+.wp-block-table.is-style-stripes tbody tr:nth-child(odd) { background-color: var(--va-card); }
+
+/* ---------- boxes built by other plugins ----------
+ * Some plugins paint their own white boxes with inline styles but leave the text color alone,
+ * which would now come out light-on-white. Where a box is clearly white, make its text dark again. */
+[style*="background:#fff" i], [style*="background: #fff" i], [style*="background:#ffffff" i], [style*="background: #ffffff" i],
+[style*="background:white" i], [style*="background: white" i], [style*="background-color:#fff" i], [style*="background-color: #fff" i],
+[style*="background-color:white" i], [style*="background-color: white" i] { color: #14181F; }
+[style*="background:#fff" i] a, [style*="background: #fff" i] a, [style*="background-color:#fff" i] a, [style*="background-color: #fff" i] a { color: #0B5CAD; }
+
+/* ---------- motion ---------- */
+/* the page content rises in once when a page loads */
+main { animation: va-rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes va-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* sections fade and slide in as they scroll into view (skin.js adds the classes; without JS nothing is hidden) */
+html.va-js .va-reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1); }
+html.va-js .va-reveal.va-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  main { animation: none; }
+  html.va-js .va-reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; scroll-behavior: auto !important; }
+  .wp-element-button:hover, .wp-block-button__link:hover, button:hover { transform: none; }
+}

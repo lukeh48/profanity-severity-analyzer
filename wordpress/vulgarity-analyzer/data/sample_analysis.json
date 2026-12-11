@@ -1,0 +1,17 @@
+{
+  "video_id": "dQw4w9WgXcQ",
+  "duration": 487,
+  "segments": [
+    {"start_time": 12.4, "end_time": 14.1, "text": "oh s*** I forgot to hit record", "severity": "mild", "confidence": 0.91, "context": "exclamation"},
+    {"start_time": 47.0, "end_time": 49.2, "text": "damn, that was close", "severity": "mild", "confidence": 0.78},
+    {"start_time": 51.5, "end_time": 53.0, "text": "hell yeah, let's go", "severity": "mild", "confidence": 0.62, "context": "exclamation"},
+    {"start_time": 128.3, "end_time": 130.0, "text": "this f***ing thing never works", "severity": "strong", "confidence": 0.94, "context": "directed at an object"},
+    {"start_time": 131.8, "end_time": 133.1, "text": "f*** this", "severity": "strong", "confidence": 0.88, "context": "directed at an object"},
+    {"start_time": 134.0, "end_time": 135.5, "text": "damn it", "severity": "mild", "confidence": 0.7},
+    {"start_time": 203.6, "end_time": 205.2, "text": "f*** yeah, we did it!", "severity": "mild", "confidence": 0.58, "context": "exclamation"},
+    {"start_time": 267.0, "end_time": 269.4, "text": "you [redacted], get out of the way", "severity": "severe", "confidence": 0.97, "context": "directed at a person"},
+    {"start_time": 355.5, "end_time": 357.0, "text": "what the f***", "severity": "strong", "confidence": 0.9, "context": "exclamation"},
+    {"start_time": 410.2, "end_time": 411.8, "text": "this is complete bulls***", "severity": "strong", "confidence": 0.85, "context": "expressing frustration"},
+    {"start_time": 466.9, "end_time": 468.0, "text": "what an a**hole", "severity": "mild", "confidence": 0.73, "context": "directed at a person"}
+  ]
+}
