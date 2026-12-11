@@ -1,0 +1,217 @@
+<!-- Home page for profanitychecker.
+     HOW TO USE: edit the Home page in WordPress, delete its content, add a "Custom HTML" block, and paste this whole file in.
+     It carries its own styles (everything is under .vc-home), so it can't change the rest of the site.
+     It uses the site skin's colors when the skin is on, and falls back to the same dark palette when it is off.
+     The header menu (Analyzer, Video Rater) and the footer menu (About, FAQs, Contributors) are the site's own; this page only adds
+     two buttons to the tools. Their links are /analyzer/ and /video-rater/: change them here if your page addresses differ.
+     The pictures are drawn in code (no image files to upload). They are an EXAMPLE, not real results, and are labelled that way. -->
+
+<style>
+/* ---- hide the theme's big "Home" title (the hero below has the page's heading) and the empty space the theme leaves above it ---- */
+main:has(.vc-home) .wp-block-post-title { display: none; }
+main:has(.vc-home) { margin-top: 0 !important; }
+main:has(.vc-home) > .wp-block-group { padding-top: 0 !important; }
+main:has(.vc-home) .entry-content, main:has(.vc-home) .wp-block-post-content { margin-top: 0 !important; }
+body:has(.vc-home) { overflow-x: clip; }
+
+.vc-home {
+  --vc-page:   var(--va-page, #1A212B);
+  --vc-card:   var(--va-card, #232B36);
+  --vc-line:   var(--va-line, #3A4452);
+  --vc-ink:    var(--va-ink, #EEF1F4);
+  --vc-muted:  var(--va-muted, #B6BFCA);
+  --vc-accent: var(--va-accent, #74C0FC);
+  --vc-accent-hover: var(--va-accent-hover, #A5D8FF);
+  --vc-accent-ink: var(--va-accent-ink, #0E1620);
+  --vc-hover:  var(--va-hover, #2E3947);
+  --vc-track:  #3C4757;
+
+  /* wider than the theme's narrow text column, centred on it. (Done with margins, not a transform:
+     the site skin's scroll-reveal animation uses transform on this block and would override it.) */
+  width: min(1080px, calc(100vw - 2.5rem));
+  max-width: none !important;                  /* the theme caps blocks at its narrow text width; undo that for this block */
+  margin-left: calc(50% - min(540px, 50vw - 1.25rem)) !important; margin-right: 0 !important; margin-top: 0 !important;
+  color: var(--vc-ink);
+  font-size: 1rem;                             /* the theme's body text is large; keep the cards' text smaller than their headings */
+  line-height: 1.55;
+}
+.vc-home *, .vc-home *::before, .vc-home *::after { box-sizing: border-box; }
+.vc-home h1, .vc-home h2, .vc-home h3, .vc-home p { margin: 0; }
+.vc-home ul { margin: 0; padding: 0; list-style: none; }
+.vc-home p { font-size: 1rem; }
+.vc-home section { margin-top: clamp(2.75rem, 6vw, 4.75rem); }
+.vc-home h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); line-height: 1.25; margin-bottom: .5rem; }
+.vc-home p.vc-lead { color: var(--vc-muted); font-size: 1.1rem; max-width: 40rem; }
+
+/* ---- hero: text on the left, an example result on the right ---- */
+.vc-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 2rem clamp(1.5rem, 4vw, 3.5rem); align-items: center; margin-top: 0 !important; padding-top: clamp(1.5rem, 4vw, 3rem); }
+.vc-hero h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.1; letter-spacing: -.02em; margin-bottom: 1rem; }
+.vc-hero .vc-lead { margin-bottom: 1.5rem; }
+.vc-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.vc-home p.vc-note { margin-top: .9rem; color: var(--vc-muted); font-size: .9rem; }
+
+/* the buttons */
+.vc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.5rem; border-radius: 8px; font-weight: 600; text-decoration: none !important; border: 1px solid transparent; transition: background-color .2s ease, border-color .2s ease; }
+.vc-btn-primary { background: var(--vc-accent); color: var(--vc-accent-ink) !important; }
+.vc-btn-primary:hover { background: var(--vc-accent-hover); }
+.vc-btn-secondary { color: var(--vc-ink) !important; border-color: var(--vc-muted); }
+.vc-btn-secondary:hover { background: var(--vc-hover); border-color: var(--vc-accent); }
+.vc-home a:focus-visible { outline: 3px solid var(--vc-accent); outline-offset: 3px; }
+
+/* ---- cards and the pictures ---- */
+.vc-card { background: var(--vc-card); border: 1px solid var(--vc-line); border-radius: 12px; padding: 1.25rem 1.4rem; }
+.vc-card h3 { font-size: 1.2rem; line-height: 1.3; margin-bottom: .4rem; color: var(--vc-ink); }
+.vc-card p { color: var(--vc-muted); }
+
+.vc-example-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; color: var(--vc-muted); font-size: .85rem; }
+.vc-example-head strong { color: var(--vc-ink); font-size: .95rem; }
+.vc-timeline { position: relative; height: 14px; margin: .5rem 0 1.4rem; background: var(--vc-track); border-radius: 7px; }
+.vc-timeline i { position: absolute; top: 50%; width: 7px; height: 28px; transform: translateY(-50%); border-radius: 3px; box-shadow: 0 0 0 1.5px #0F141B; }
+.vc-result { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.vc-pill { display: inline-block; padding: .1rem 1rem; border-radius: 999px; font-size: 1.6rem; font-weight: 700; line-height: 1.35; color: #121820; background: #74C0FC; }
+.vc-home p.vc-pill-text { margin-top: .4rem; }
+.vc-donut { flex: 0 0 auto; width: 104px; height: 104px; }
+.vc-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--vc-line); color: var(--vc-muted); font-size: .85rem; }
+.vc-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: .4rem; border-radius: 3px; background: var(--c); }
+
+/* ---- how it works ---- */
+.vc-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.vc-step { background: var(--vc-card); border: 1px solid var(--vc-line); border-radius: 12px; padding: 1.25rem 1.4rem; }
+.vc-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: .9rem; border-radius: 12px; background: color-mix(in srgb, var(--vc-accent) 16%, transparent); color: var(--vc-accent); }
+.vc-icon svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vc-step h3 { font-size: 1.2rem; line-height: 1.3; margin-bottom: .4rem; color: var(--vc-ink); }
+.vc-step p { color: var(--vc-muted); }
+
+/* ---- the two tools ---- */
+.vc-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.vc-tool { display: flex; flex-direction: column; gap: .5rem; }
+.vc-tool .vc-art { min-height: 78px; margin-bottom: .5rem; display: flex; align-items: center; }
+.vc-tool .vc-art .vc-timeline { margin: 0; width: 100%; }
+.vc-tool p { margin-bottom: .75rem; }
+.vc-tool .vc-btn { margin-top: auto; align-self: flex-start; }
+.vc-mini { display: flex; align-items: center; gap: 1rem; }
+.vc-mini .vc-pill { font-size: 1.15rem; padding: .05rem .8rem; }
+.vc-mini .vc-donut { width: 78px; height: 78px; }
+
+/* ---- severity and audiences ---- */
+.vc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.vc-rows li { display: flex; align-items: baseline; gap: .75rem; padding: .7rem 0; border-top: 1px solid var(--vc-line); }
+.vc-rows li:first-child { border-top: 0; padding-top: 0; }
+.vc-rows li:last-child { padding-bottom: 0; }
+.vc-tag { flex: 0 0 5.5rem; text-align: center; padding: .1rem .6rem; border-radius: 999px; font-size: .85rem; font-weight: 700; color: #121820; }
+.vc-mild { background: #FFD43B; } .vc-strong { background: #FF922B; } .vc-severe { background: #FF5C8A; }
+.vc-kids { background: #69DB7C; } .vc-teens { background: #74C0FC; } .vc-work { background: #B197FC; } .vc-adults { background: #FF8787; }
+.vc-rows span:last-child { color: var(--vc-muted); }
+
+@media (max-width: 860px) {
+  .vc-hero, .vc-steps, .vc-tools, .vc-two { grid-template-columns: minmax(0, 1fr); }
+  .vc-actions .vc-btn { flex: 1 1 100%; }
+  .vc-tool .vc-btn { align-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) { .vc-btn { transition: none; } }
+</style>
+
+<div class="vc-home">
+
+  <!-- one donut, drawn once and reused below (6 flags: 4 mild, 2 strong) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="vc-donut-art" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="46" fill="none" stroke="#3C4757" stroke-width="16"/>
+      <circle cx="60" cy="60" r="46" fill="none" stroke="#FFD43B" stroke-width="16" stroke-dasharray="191.48 97.55" stroke-dashoffset="0" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="46" fill="none" stroke="#FF922B" stroke-width="16" stroke-dasharray="95.14 193.89" stroke-dashoffset="-192.68" transform="rotate(-90 60 60)"/>
+      <text x="60" y="66" text-anchor="middle" font-size="28" font-weight="700" fill="#EEF1F4">6</text>
+      <text x="60" y="82" text-anchor="middle" font-size="11" fill="#B6BFCA">flags</text>
+    </symbol>
+  </svg>
+
+  <section class="vc-hero" aria-labelledby="vc-title">
+    <div>
+      <h1 id="vc-title">Know what's in a video before you press play.</h1>
+      <p class="vc-lead">profanitychecker listens to a video's audio, flags profanity by how strong it is, and shows exactly when it happens, so you can decide who the video is right for.</p>
+      <div class="vc-actions">
+        <a class="vc-btn vc-btn-primary" href="/analyzer/">Analyze a video</a>
+        <a class="vc-btn vc-btn-secondary" href="/video-rater/">Get a quick rating</a>
+      </div>
+      <p class="vc-note">Paste a link or upload a file. Videos up to 60 minutes.</p>
+    </div>
+
+    <div class="vc-card" role="img" aria-label="Example result: a video rated Teens, with 6 flagged moments, 4 mild and 2 strong, marked along its timeline.">
+      <div class="vc-example-head" aria-hidden="true"><strong>sample-video.mp4</strong><span>Example</span></div>
+      <div class="vc-timeline" aria-hidden="true">
+        <i style="left:9%;background:#FFD43B"></i><i style="left:23%;background:#FF922B"></i><i style="left:38%;background:#FFD43B"></i>
+        <i style="left:52%;background:#FFD43B"></i><i style="left:71%;background:#FF922B"></i><i style="left:86%;background:#FFD43B"></i>
+      </div>
+      <div class="vc-result" aria-hidden="true">
+        <div><span class="vc-pill">Teens</span><p class="vc-pill-text" style="color:var(--vc-muted)">Fine for teens and older viewers.</p></div>
+        <svg class="vc-donut" viewBox="0 0 120 120" focusable="false"><use href="#vc-donut-art"/></svg>
+      </div>
+      <div class="vc-legend" aria-hidden="true">
+        <span style="--c:#FFD43B">4 mild</span><span style="--c:#FF922B">2 strong</span><span style="--c:#FF5C8A">0 severe</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="vc-how">
+    <h2 id="vc-how">How it works</h2>
+    <ul class="vc-steps">
+      <li class="vc-step">
+        <div class="vc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+        <h3>Add a video</h3><p>Paste a link from a supported site, or upload a video file.</p>
+      </li>
+      <li class="vc-step">
+        <div class="vc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 8v8M20 11v2"/></svg></div>
+        <h3>We listen</h3><p>A speech model writes out what is said, word by word. A second model reads each phrase and rates any profanity as mild, strong or severe.</p>
+      </li>
+      <li class="vc-step">
+        <div class="vc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></svg></div>
+        <h3>You see the result</h3><p>Get a timeline of flagged moments and an audience rating, with the option to mute, skip or censor them.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="vc-tools">
+    <h2 id="vc-tools">Two ways to use it</h2>
+    <div class="vc-tools">
+      <div class="vc-card vc-tool">
+        <div class="vc-art" aria-hidden="true">
+          <div class="vc-timeline"><i style="left:12%;background:#FFD43B"></i><i style="left:31%;background:#FF922B"></i><i style="left:47%;background:#FFD43B"></i><i style="left:66%;background:#FF5C8A"></i><i style="left:88%;background:#FFD43B"></i></div>
+        </div>
+        <h3>Analyzer</h3>
+        <p>The full picture. Watch the video with a timeline of every flagged moment, change how sensitive the check is, and mute, skip or hide the flagged words.</p>
+        <a class="vc-btn vc-btn-primary" href="/analyzer/">Open the Analyzer</a>
+      </div>
+      <div class="vc-card vc-tool">
+        <div class="vc-art" aria-hidden="true">
+          <div class="vc-mini"><span class="vc-pill">Teens</span><svg class="vc-donut" viewBox="0 0 120 120" focusable="false"><use href="#vc-donut-art"/></svg></div>
+        </div>
+        <h3>Video Rater</h3>
+        <p>The quick answer. Get an audience rating and a chart of the flagged moments, and keep a list of the videos you have checked.</p>
+        <a class="vc-btn vc-btn-secondary" href="/video-rater/">Rate a video</a>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="vc-levels">
+    <h2 id="vc-levels">What the ratings mean</h2>
+    <p class="vc-lead">Every flagged word gets a severity, and the whole video gets the audience it is suitable for.</p>
+    <div class="vc-two">
+      <div class="vc-card">
+        <h3>Severity</h3>
+        <ul class="vc-rows">
+          <li><span class="vc-tag vc-mild">Mild</span><span>Words like damn or hell</span></li>
+          <li><span class="vc-tag vc-strong">Strong</span><span>Common swear words</span></li>
+          <li><span class="vc-tag vc-severe">Severe</span><span>Slurs and hate speech</span></li>
+        </ul>
+      </div>
+      <div class="vc-card">
+        <h3>Audience</h3>
+        <ul class="vc-rows">
+          <li><span class="vc-tag vc-kids">Kids</span><span>Safe for all audiences</span></li>
+          <li><span class="vc-tag vc-teens">Teens</span><span>Fine for teens and older viewers</span></li>
+          <li><span class="vc-tag vc-work">Workplace</span><span>Fine for workplaces and adult viewers</span></li>
+          <li><span class="vc-tag vc-adults">Adults</span><span>Adults only</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
