@@ -41,7 +41,13 @@ class ServerClient:
 
     def claim(self):
         """The oldest job whose audio is ready (now marked processing), or None."""
-        return self._request("POST", f"{config.API_BASE}/claim").json() or None
+        r = self._request("POST", f"{config.API_BASE}/claim")
+        if r.status_code == 204 or not r.text.strip():
+            return None                       # WordPress can answer "nothing waiting" with an empty body, not the word null
+        try:
+            return r.json() or None
+        except ValueError:
+            raise RuntimeError(f"The server's answer to /claim wasn't JSON (HTTP {r.status_code}): {r.text[:150]!r}")
 
     def download_audio(self, job) -> str:
         url = urljoin(config.SERVER_ORIGIN + "/", job["audio_url"])
